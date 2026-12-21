@@ -1,0 +1,14 @@
+<header class="nav">
+  <a routerLink="/" class="logo"><img src="icon-1.png" alt="">Master Prompt</a>
+  <button class="ico burger" aria-label="Menu" [attr.aria-expanded]="menu()" (click)="menu.set(!menu())">
+    <app-icon [name]="menu() ? 'close' : 'menu'" />
+  </button>
+  <nav [class.show]="menu()" (click)="menu.set(false)">
+    <a class="link" routerLink="/">Home</a>
+    <a class="link" routerLink="/search" [queryParams]="{ sort: 'likes' }">Trending</a>
+    <a class="link" routerLink="/search">Explore</a>
+    <a class="link" routerLink="/about">About</a>
+    <a class="btn ghost" routerLink="/signin">Sign in</a>
+    <a class="btn" routerLink="/signup">Sign up</a>
+  </nav>
+</header>

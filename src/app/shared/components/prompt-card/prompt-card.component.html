@@ -1,0 +1,16 @@
+<div class="thumb">
+  @if (!broken()) { <img [src]="prompt.image" alt="" loading="lazy" (error)="broken.set(true)"> }
+  <button class="open" (click)="open.set(true)" [attr.aria-label]="'View ' + prompt.title"></button>
+  <div class="overlay">
+    <span>{{ prompt.title }}</span>
+    <button class="ico" title="Copy prompt" aria-label="Copy prompt" (click)="login()"><app-icon name="copy" /></button>
+    <button class="ico" title="Save" aria-label="Save" (click)="login()"><app-icon name="save" /></button>
+    <button class="ico" title="Like" aria-label="Like" (click)="login()"><app-icon name="heart" /></button>
+  </div>
+</div>
+<div class="meta">
+  <i>{{ prompt.author[0] }}</i><b>{{ prompt.author }}</b>
+  <span><app-icon name="heart" />{{ prompt.likes }}</span>
+  <span><app-icon name="eye" />{{ prompt.views }}</span>
+</div>
+@if (open()) { <app-prompt-modal [prompt]="prompt" (closed)="open.set(false)" /> }
