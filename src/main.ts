@@ -1,6 +1,13 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { appConfig } from './app/app.config';
-import { App } from './app/app';
+import { provideRouter, withInMemoryScrolling } from '@angular/router';
+import { Root } from './app/root';
+import { HomePage } from './app/home.page';
+import { SearchPage } from './app/search.page';
 
-bootstrapApplication(App, appConfig)
-  .catch((err) => console.error(err));
+bootstrapApplication(Root, {
+  providers: [provideRouter([
+    { path: '', component: HomePage },
+    { path: 'search', component: SearchPage },
+    { path: '**', redirectTo: '' },
+  ], withInMemoryScrolling({ scrollPositionRestoration: 'top' }))],
+}).catch(console.error);
