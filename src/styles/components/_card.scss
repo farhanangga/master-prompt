@@ -1,0 +1,44 @@
+@use '../abstracts/variables' as *;
+
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 18px; }
+
+app-prompt-card { display: block; }
+
+app-icon { display: inline-flex; }
+
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+
+.thumb {
+  position: relative; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: #eee;
+  img { width: 100%; height: 100%; object-fit: cover; }
+  .copy { position: absolute; inset: 0; width: 100%; border: 0; background: none; cursor: copy; }
+  &:hover .overlay, &:focus-within .overlay { opacity: 1; }
+}
+
+.overlay {
+  position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 6px; padding: 36px 10px 10px;
+  background: linear-gradient(transparent, rgba(black, .8)); color: white; opacity: 0; transition: opacity .25s; pointer-events: none;
+  span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .82rem; font-weight: 600; }
+  button { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: white; color: black; cursor: pointer; pointer-events: auto; }
+  button.on svg { fill: currentColor; }
+}
+
+.meta {
+  display: flex; align-items: center; gap: 8px; padding-top: 8px; font-size: .78rem;
+  i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: black; color: white; font-style: normal; font-size: .68rem; }
+  b { margin-right: auto; font-weight: 600; }
+  span { display: flex; align-items: center; gap: 3px; color: #666; }
+  svg { width: 14px; height: 14px; }
+}
+
+.appear { opacity: 0; transform: translateY(30px) scale(.92); transition: opacity .5s ease, transform .7s cubic-bezier(.34, 1.56, .64, 1); transition-delay: var(--delay, 0ms); }
+
+.appear.in { opacity: 1; transform: none; }
+
+app-icon svg { width: 18px; height: 18px; stroke-width: 1.8; stroke-linecap: round; }
+
+.overlay .ico { width: 32px; height: 32px; }
+
+.thumb .open { position: absolute; inset: 0; width: 100%; border: 0; background: none; cursor: pointer; }
+
+.meta app-icon svg { width: 14px; height: 14px; }

@@ -1,0 +1,10 @@
+@use '../abstracts/variables' as *;
+
+.footer {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; padding: 40px 24px; background: black; color: white;
+  p, small { color: #aaa; font-size: .85rem; }
+  nav { display: flex; gap: 20px; font-size: .9rem; }
+  small { width: 100%; border-top: 1px solid #333; padding-top: 20px; }
+}
+
+.footer .logo img { background: white; border-radius: 8px; padding: 3px; }

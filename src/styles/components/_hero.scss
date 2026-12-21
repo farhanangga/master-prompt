@@ -1,0 +1,44 @@
+@use '../abstracts/variables' as *;
+
+.hero {
+  position: relative; isolation: isolate; overflow: hidden; background: black; color: white;
+  margin: 16px 0 32px; border-radius: 16px; min-height: calc(100svh - 100px); padding: 48px 20px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  h1 { font: 800 clamp(2.6rem, 7vw, 5.6rem)/1 $display; letter-spacing: -.03em; max-width: 11ch; margin-bottom: 20px; }
+  > p { max-width: 46ch; line-height: 1.7; margin-bottom: 32px; color: #ddd; }
+  .search { width: 100%; color: black; }
+  &::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; opacity: .35; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+.aurora {
+  position: absolute; inset: 0; z-index: -2; filter: blur(70px); opacity: .7;
+  i { position: absolute; width: 60%; height: 55%; border-radius: 50%; animation: aurora 9s ease-in-out infinite alternate; }
+  i:nth-child(1) { background: #00e58a; left: -10%; top: -15%; }
+  i:nth-child(2) { background: #ff2448; right: -10%; top: 5%; animation-duration: 12s; animation-delay: -4s; }
+  i:nth-child(3) { background: #245bff; left: 20%; bottom: -20%; animation-duration: 15s; animation-delay: -7s; }
+}
+
+@keyframes aurora {
+  50% { transform: translate(25%, 20%) scale(1.25) rotate(20deg); }
+  to { transform: translate(-15%, 10%) scale(.85) rotate(-20deg); }
+}
+
+.hero { min-height: min(680px, calc(100svh - 100px));
+  h1 { min-height: 2em; max-width: 14ch; }
+  em { display: inline-block; width: 4px; height: .85em; margin-left: 6px; background: white; animation: blink .8s steps(1) infinite; } }
+
+@keyframes blink { 50% { opacity: 0; } }
+
+.hero .chips { margin: 20px 0 28px; }
+
+.stats { display: flex; gap: 32px; font-size: .9rem; color: #ddd; b { font: 800 1.5rem $display; color: white; margin-right: 4px; } }
+
+.hero.compact { min-height: 400px;
+  h1 { min-height: 0; max-width: none; }
+  .chips { margin: 20px 0 0; }
+  .chip.active { background: white; color: black; } }
+
+.hero.compact { overflow: visible; z-index: 2; .aurora { clip-path: inset(0 round 16px); } }
