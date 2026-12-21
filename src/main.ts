@@ -1,13 +1,9 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideRouter, withInMemoryScrolling } from '@angular/router';
-import { Root } from './app/root';
-import { HomePage } from './app/home.page';
-import { SearchPage } from './app/search.page';
+import { AppComponent } from './app/app.component';
+import { appConfig } from './app/app.config';
 
-bootstrapApplication(Root, {
-  providers: [provideRouter([
-    { path: '', component: HomePage },
-    { path: 'search', component: SearchPage },
-    { path: '**', redirectTo: '' },
-  ], withInMemoryScrolling({ scrollPositionRestoration: 'top' }))],
-}).catch(console.error);
+document.documentElement.lang = 'en';
+const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+if (icon) { icon.type = 'image/png'; icon.href = 'icon-1.png'; }
+
+bootstrapApplication(AppComponent, appConfig).catch(console.error);
