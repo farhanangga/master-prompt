@@ -14,11 +14,11 @@
       <p>A ready-to-use {{ prompt.category.toLowerCase() }} prompt. Replace the parts in square brackets to fit your needs.</p>
       <pre>{{ prompt.text }}</pre>
       <div class="actions">
-        <button class="btn" (click)="login()"><app-icon name="copy" />Copy</button>
+        <button class="btn" (click)="act('copy')"><app-icon name="copy" />Copy</button>
         @if (!broken()) { <a class="btn ghost" [href]="prompt.image" download><app-icon name="download" />Download</a> }
-        <button class="btn ghost" (click)="login()"><app-icon name="heart" />Like</button>
-        <button class="btn ghost" (click)="login()"><app-icon name="save" />Save</button>
-        <button class="btn ghost" (click)="login()"><app-icon name="share" />Share</button>
+        <button class="btn ghost" (click)="act('liked')"><app-icon name="heart" />{{ session.liked().includes(prompt.id) ? 'Liked' : 'Like' }}</button>
+        <button class="btn ghost" (click)="act('saved')"><app-icon name="save" />{{ session.saved().includes(prompt.id) ? 'Saved' : 'Save' }}</button>
+        <button class="btn ghost" (click)="act('other')"><app-icon name="share" />Share</button>
       </div>
       <h4>Try it in</h4>
       <div class="actions">
@@ -30,7 +30,7 @@
       <h4>Comments</h4>
       <div class="comment"><b>Dewi</b> Great results, I only changed the theme.</div>
       <div class="comment"><b>Arif</b> Tried it, works really well.</div>
-      <form (submit)="$event.preventDefault(); login()">
+      <form (submit)="$event.preventDefault(); act('other')">
         <input placeholder="Write a comment" aria-label="Write a comment">
         <button class="btn">Send</button>
       </form>

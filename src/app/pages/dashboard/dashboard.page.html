@@ -1,0 +1,40 @@
+<main class="search-mode">
+  <section class="hero compact">
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1>Hi, {{ session.user().name.split(' ')[0] }}</h1>
+    <p>What do you want to make today?</p>
+    <div class="search">
+      <app-icon name="search" />
+      <input #box [value]="f().q" placeholder="Search title, text or author" aria-label="Search prompts" (input)="set('q', box.value)">
+      <app-dropdown [value]="order()" (picked)="order.set($event)" />
+    </div>
+    <div class="chips">
+      @for (c of categories; track c) {
+        <button class="chip glass" [class.active]="c === f().category" [attr.aria-pressed]="c === f().category" (click)="set('category', c)">{{ c }}</button>
+      }
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <p class="count" aria-live="polite">{{ results().length }} prompts found</p>
+    <button class="btn ghost filter-toggle" [attr.aria-expanded]="panel()" (click)="panel.set(!panel())">Filters @if (active()) { ({{ active() }}) }</button>
+    @if (active()) { <button class="btn ghost" (click)="reset()">Reset filters</button> }
+  </div>
+  <div class="filters" [class.show]="panel()">
+    @for (s of selects; track s.key) {
+      <label>{{ s.label }}
+        <select #el (change)="set(s.key, el.value)">
+          @for (o of s.options; track o[0]) { <option [value]="o[0]" [selected]="o[0] === value(s.key)">{{ o[1] }}</option> }
+        </select>
+      </label>
+    }
+  </div>
+
+  <section class="grid">
+    @for (p of results().slice(0, limit()); track p.id) { <app-prompt-card appear [prompt]="p" /> }
+    @empty { <p class="empty">No prompts match these filters. Reset them to see everything.</p> }
+  </section>
+  <div class="more">
+    @if (results().length > limit()) { <button class="btn big" (click)="limit.set(limit() + 20)">Show more</button> }
+  </div>
+</main>

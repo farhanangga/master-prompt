@@ -2,10 +2,10 @@
   @if (!broken()) { <img [src]="prompt.image" alt="" loading="lazy" (error)="broken.set(true)"> }
   <button class="open" (click)="open.set(true)" [attr.aria-label]="'View ' + prompt.title"></button>
   <div class="overlay">
-    <span>{{ prompt.title }}</span>
-    <button class="ico" title="Copy prompt" aria-label="Copy prompt" (click)="login()"><app-icon name="copy" /></button>
-    <button class="ico" title="Save" aria-label="Save" (click)="login()"><app-icon name="save" /></button>
-    <button class="ico" title="Like" aria-label="Like" (click)="login()"><app-icon name="heart" /></button>
+    <span aria-live="polite">{{ copied() ? 'Copied' : prompt.title }}</span>
+    <button class="ico" title="Copy prompt" aria-label="Copy prompt" (click)="act('copy')"><app-icon name="copy" /></button>
+    <button class="ico" title="Save" aria-label="Save" [class.on]="session.saved().includes(prompt.id)" [attr.aria-pressed]="session.saved().includes(prompt.id)" (click)="act('saved')"><app-icon name="save" /></button>
+    <button class="ico" title="Like" aria-label="Like" [class.on]="session.liked().includes(prompt.id)" [attr.aria-pressed]="session.liked().includes(prompt.id)" (click)="act('liked')"><app-icon name="heart" /></button>
   </div>
 </div>
 <div class="meta">

@@ -1,0 +1,17 @@
+<main class="settings">
+  <a routerLink="/settings">Back to settings</a>
+  <h1>Edit profile</h1>
+  <div class="photo">
+    <app-avatar class="large" />
+    <label class="btn ghost">Change photo<input #file class="sr" type="file" accept="image/*" (change)="photo(file)"></label>
+  </div>
+  <p role="alert">{{ error() }}</p>
+  <form (submit)="save($event)">
+    <label>Name<input name="name" required [value]="session.user().name"></label>
+    <label>Username<input name="username" required pattern="[a-z0-9_]+" title="Lowercase letters, numbers and _" [value]="session.user().username"></label>
+    <label>Description<textarea name="bio" rows="3" maxlength="160">{{ session.user().bio }}</textarea></label>
+    <label>Location<input name="location" [value]="session.user().location"></label>
+    <label>Website<input name="website" [value]="session.user().website"></label>
+    <button class="btn big">Save profile</button>
+  </form>
+</main>
