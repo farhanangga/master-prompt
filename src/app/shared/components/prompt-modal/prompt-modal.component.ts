@@ -1,4 +1,6 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, Output, ViewChild, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, inject, signal } from '@angular/core';
+import { Location } from '@angular/common';
+import { postPath } from '../../../core/data/share';
 import { Router } from '@angular/router';
 import { Prompt } from '../../../core/data/prompt.data';
 import { Session } from '../../../core/services/session.service';
@@ -10,7 +12,24 @@ import { Icon } from '../icon/icon.component';
   imports: [Icon],
   templateUrl: './prompt-modal.component.html',
 })
-export class PromptModal implements AfterViewInit {
+export class PromptModal implements OnInit, AfterViewInit, OnDestroy {
+  private location = inject(Location);
+  private back = '';
+  // alamat browser mengikuti postingan yang sedang dibuka
+  ngOnInit() {
+    this.back = this.location.path();
+    this.location.replaceState(postPath(this.prompt));
+  }
+  ngOnDestroy() {
+    if (this.location.path() === postPath(this.prompt)) this.location.replaceState(this.back);
+  }
+  share() {
+    const url = window.location.origin + this.location.prepareExternalUrl(postPath(this.prompt));
+    if (navigator.share) { navigator.share({ title: this.prompt.title, url }).catch(() => {}); return; }
+    navigator.clipboard?.writeText(url)
+      .then(() => this.note.set('Link copied: ' + url))
+      .catch(() => this.note.set(url));
+  }
   @Input({ required: true }) prompt!: Prompt;
   @Output() closed = new EventEmitter<void>();
   @ViewChild('dlg') dlg!: ElementRef<HTMLDialogElement>;
@@ -23,7 +42,7 @@ export class PromptModal implements AfterViewInit {
   act(kind: 'copy' | 'saved' | 'liked' | 'other') {
     if (!this.session.loggedIn()) { this.router.navigateByUrl('/signin'); return; }
     if (kind === 'copy') navigator.clipboard?.writeText(this.prompt.text).then(() => this.note.set('Prompt copied.'));
-    else if (kind === 'other') this.note.set('Sharing and comments will work once the backend is connected.');
+    else if (kind === 'other') this.note.set('Comments will work once the backend is connected.');
     else this.session.toggle(kind, this.prompt.id);
   }
   forGemini() {

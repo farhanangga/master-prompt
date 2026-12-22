@@ -16,6 +16,7 @@ export class PromptCard {
   private router = inject(Router);
   broken = signal(false);
   open = signal(false);
+  @Input() eager = false;
   session = inject(Session);
   act(kind: 'copy' | 'saved' | 'liked') {
     if (!this.session.loggedIn()) { this.router.navigateByUrl('/signin'); return; }
