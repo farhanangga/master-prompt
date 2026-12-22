@@ -16,20 +16,26 @@ export class Session {
   saved = signal<number[]>([2, 7, 13]);
   liked = signal<number[]>([1, 4, 8, 10]);
 
+  following = signal<string[]>([]);
+
   constructor() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-      if (s) { this.loggedIn.set(s.loggedIn); this.user.set(s.user); this.saved.set(s.saved); this.liked.set(s.liked); }
+      if (s) { this.loggedIn.set(s.loggedIn); this.user.set(s.user); this.saved.set(s.saved); this.liked.set(s.liked); this.following.set(s.following ?? []); }
     } catch { /* SSR atau storage diblokir */ }
   }
   private persist() {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ loggedIn: this.loggedIn(), user: this.user(), saved: this.saved(), liked: this.liked() }));
+      localStorage.setItem(KEY, JSON.stringify({ loggedIn: this.loggedIn(), user: this.user(), saved: this.saved(), liked: this.liked(), following: this.following() }));
     } catch { /* abaikan */ }
   }
   login(name?: string) { if (name) this.update({ name }); this.loggedIn.set(true); this.persist(); }
   logout() { this.loggedIn.set(false); this.persist(); }
   update(data: Partial<User>) { this.user.update(u => ({ ...u, ...data })); this.persist(); }
+  follow(name: string) {
+    this.following.update(a => a.includes(name) ? a.filter(x => x !== name) : [...a, name]);
+    this.persist();
+  }
   toggle(list: 'saved' | 'liked', id: number) {
     this[list].update(a => a.includes(id) ? a.filter(x => x !== id) : [...a, id]);
     this.persist();
