@@ -19,10 +19,8 @@
     }
   </div>
   <section class="grid">
-    @for (p of lists()[tab()].slice(0, limit()); track p.id) { <app-prompt-card [prompt]="p" /> }
+    @for (p of lists()[tab()].slice(0, limit()); track p.id) { <app-prompt-card [prompt]="p" [eager]="$index < 4" /> }
     @empty { <p class="empty">Nothing here yet. Save or like a prompt and it will show up.</p> }
   </section>
-  <div class="more">
-    @if (lists()[tab()].length > limit()) { <button class="btn big" (click)="limit.set(limit() + 12)">Show more</button> }
-  </div>
+  @if (lists()[tab()].length > limit()) { <div class="sentinel" [infinite]="limit()" (reached)="limit.set(limit() + 12)"></div> }
 </main>

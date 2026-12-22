@@ -18,7 +18,7 @@
 
   <section class="grid">
     @for (p of visible(); track p.id) {
-      <app-prompt-card appear [prompt]="p" [style.--delay]="($index % 4) * 90 + 'ms'" />
+      <app-prompt-card appear [prompt]="p" [eager]="$index < 4" [style.--delay]="($index % 4) * 90 + 'ms'" />
     }
   </section>
   <div class="more">

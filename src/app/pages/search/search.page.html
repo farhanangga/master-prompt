@@ -19,13 +19,15 @@
   <p class="count">{{ results().length }} prompts found</p>
   <section class="grid">
     @for (p of results().slice(0, limit()); track p.id) {
-      <app-prompt-card appear [prompt]="p" />
+      <app-prompt-card appear [prompt]="p" [eager]="$index < 4" />
     } @empty {
       <p class="empty">No matching prompts. Try another word or choose All.</p>
     }
   </section>
 
-  @if (results().length > limit()) {
+  @if (session.loggedIn()) {
+    @if (results().length > limit()) { <div class="sentinel" [infinite]="limit()" (reached)="limit.set(limit() + 20)"></div> }
+  } @else if (results().length > limit()) {
     <div class="more">
       @if (limit() < 100) {
         <button class="btn big" (click)="limit.set(limit() + 20)">Show more</button>

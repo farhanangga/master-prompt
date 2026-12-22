@@ -1,18 +1,13 @@
 <header class="nav">
   <a routerLink="/" class="logo"><img src="icon-1.png" alt="">Master Prompt</a>
   <nav [class.show]="menu()" (click)="menu.set(false)">
-    <a class="link" [routerLink]="session.loggedIn() ? '/dashboard' : '/'" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+    <a class="link" routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }">Home</a>
     <a class="link" routerLink="/search" [queryParams]="{ sort: 'likes' }">Trending</a>
     <a class="link" routerLink="/search">Explore</a>
     <a class="link" routerLink="/about" routerLinkActive="on">About</a>
-    @if (session.loggedIn()) { <a class="link" routerLink="/settings" routerLinkActive="on">Settings</a> }
   </nav>
   <div class="nav-end">
-    @if (session.loggedIn()) {
-      <a class="who" routerLink="/profile" [attr.aria-label]="'Profile of ' + session.user().name" (click)="menu.set(false)"><app-avatar /><b>{{ session.user().name }}</b></a>
-    } @else {
-      <a class="btn ghost" routerLink="/signin">Sign in</a><a class="btn" routerLink="/signup">Sign up</a>
-    }
+    <a class="btn ghost" routerLink="/signin">Sign in</a><a class="btn" routerLink="/signup">Sign up</a>
     <button class="ico burger" aria-label="Menu" [attr.aria-expanded]="menu()" (click)="menu.set(!menu())"><app-icon [name]="menu() ? 'close' : 'menu'" /></button>
   </div>
 </header>

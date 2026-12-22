@@ -18,7 +18,7 @@
         @if (!broken()) { <a class="btn ghost" [href]="prompt.image" download><app-icon name="download" />Download</a> }
         <button class="btn ghost" (click)="act('liked')"><app-icon name="heart" />{{ session.liked().includes(prompt.id) ? 'Liked' : 'Like' }}</button>
         <button class="btn ghost" (click)="act('saved')"><app-icon name="save" />{{ session.saved().includes(prompt.id) ? 'Saved' : 'Save' }}</button>
-        <button class="btn ghost" (click)="act('other')"><app-icon name="share" />Share</button>
+        <button class="btn ghost" (click)="share()"><app-icon name="share" />Share</button>
       </div>
       <h4>Try it in</h4>
       <div class="actions">

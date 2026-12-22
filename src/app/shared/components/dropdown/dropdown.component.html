@@ -1,5 +1,5 @@
-<button type="button" class="drop-btn" [attr.aria-expanded]="open()" (click)="open.set(!open())">
-  {{ label() }}<i></i>
+<button type="button" class="drop-btn" [attr.aria-expanded]="open()" [attr.aria-label]="name + ': ' + label()" (click)="open.set(!open())">
+  <span>{{ label() }}</span><i></i>
 </button>
 @if (open()) {
   <div class="drop-list">

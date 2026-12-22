@@ -1,5 +1,5 @@
 <div class="thumb">
-  @if (!broken()) { <img [src]="prompt.image" alt="" loading="lazy" (error)="broken.set(true)"> }
+  @if (!broken()) { <img [src]="prompt.image" alt="" [attr.loading]="eager ? 'eager' : 'lazy'" (error)="broken.set(true)"> }
   <button class="open" (click)="open.set(true)" [attr.aria-label]="'View ' + prompt.title"></button>
   <div class="overlay">
     <span aria-live="polite">{{ copied() ? 'Copied' : prompt.title }}</span>
