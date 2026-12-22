@@ -1,6 +1,7 @@
 import { Component, Input, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Prompt } from '../../../core/data/prompt.data';
+import { Session } from '../../../core/services/session.service';
 import { Icon } from '../icon/icon.component';
 import { PromptModal } from '../prompt-modal/prompt-modal.component';
 
@@ -15,5 +16,11 @@ export class PromptCard {
   private router = inject(Router);
   broken = signal(false);
   open = signal(false);
-  login() { this.router.navigateByUrl('/signin'); }
+  session = inject(Session);
+  act(kind: 'copy' | 'saved' | 'liked') {
+    if (!this.session.loggedIn()) { this.router.navigateByUrl('/signin'); return; }
+    if (kind === 'copy') navigator.clipboard?.writeText(this.prompt.text).then(() => { this.copied.set(true); setTimeout(() => this.copied.set(false), 1500); });
+    else this.session.toggle(kind, this.prompt.id);
+  }
+  copied = signal(false);
 }

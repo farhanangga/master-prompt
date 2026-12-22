@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, Output, ViewChild, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Prompt } from '../../../core/data/prompt.data';
+import { Session } from '../../../core/services/session.service';
 import { Icon } from '../icon/icon.component';
 
 @Component({
@@ -18,7 +19,13 @@ export class PromptModal implements AfterViewInit {
   note = signal('');
   get encoded() { return encodeURIComponent(this.prompt.text); }
   ngAfterViewInit() { this.dlg.nativeElement.showModal(); }
-  login() { this.router.navigateByUrl('/signin'); }
+  session = inject(Session);
+  act(kind: 'copy' | 'saved' | 'liked' | 'other') {
+    if (!this.session.loggedIn()) { this.router.navigateByUrl('/signin'); return; }
+    if (kind === 'copy') navigator.clipboard?.writeText(this.prompt.text).then(() => this.note.set('Prompt copied.'));
+    else if (kind === 'other') this.note.set('Sharing and comments will work once the backend is connected.');
+    else this.session.toggle(kind, this.prompt.id);
+  }
   forGemini() {
     navigator.clipboard?.writeText(this.prompt.text)
       .then(() => this.note.set('Prompt copied, paste it into Gemini.'))
