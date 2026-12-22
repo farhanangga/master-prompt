@@ -6,10 +6,14 @@ import { Icon } from '../../shared/components/icon/icon.component';
 import { Dropdown } from '../../shared/components/dropdown/dropdown.component';
 import { Appear } from '../../shared/directives/appear.directive';
 
+import { Infinite } from '../../shared/directives/infinite.directive';
+
+import { Session } from '../../core/services/session.service';
+
 @Component({
   selector: 'app-search',
   standalone: true,
-  imports: [RouterLink, PromptCard, Appear, Icon, Dropdown],
+  imports: [Infinite, RouterLink, PromptCard, Appear, Icon, Dropdown],
   templateUrl: './search.page.html',
 })
 export class SearchPage implements AfterViewInit {
@@ -19,6 +23,7 @@ export class SearchPage implements AfterViewInit {
   category = signal('All');
   limit = signal(20);
   order = signal('new');
+  session = inject(Session);
   private route = inject(ActivatedRoute);
 
   constructor() {

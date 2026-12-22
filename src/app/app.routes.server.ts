@@ -1,8 +1,9 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
 
+// halaman yang bergantung pada status login dirender di browser
+const CLIENT = ['', 'signin', 'signup', 'dashboard', 'dashboard/:author/:id', 'profile', 'settings', 'settings/profile'];
+
 export const serverRoutes: ServerRoute[] = [
-  {
-    path: '**',
-    renderMode: RenderMode.Prerender
-  }
+  ...CLIENT.map((path): ServerRoute => ({ path, renderMode: RenderMode.Client })),
+  { path: '**', renderMode: RenderMode.Prerender },
 ];

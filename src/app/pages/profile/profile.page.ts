@@ -5,10 +5,12 @@ import { Session } from '../../core/services/session.service';
 import { Avatar } from '../../shared/components/avatar/avatar.component';
 import { PromptCard } from '../../shared/components/prompt-card/prompt-card.component';
 
+import { Infinite } from '../../shared/directives/infinite.directive';
+
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [RouterLink, Avatar, PromptCard],
+  imports: [Infinite, RouterLink, Avatar, PromptCard],
   templateUrl: './profile.page.html',
 })
 export class ProfilePage {
