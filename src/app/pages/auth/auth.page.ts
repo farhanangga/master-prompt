@@ -1,5 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Session } from '../../core/services/session.service';
 import { Typed } from '../../shared/components/typed/typed.component';
 
 @Component({
@@ -10,5 +11,8 @@ import { Typed } from '../../shared/components/typed/typed.component';
 })
 export class AuthPage {
   signup = !!inject(ActivatedRoute).snapshot.data['signup'];
-  sent = signal(false);
+  nameBox?: HTMLInputElement;
+  private session = inject(Session);
+  private router = inject(Router);
+  submit(name?: string) { this.session.login(name?.trim()); this.router.navigateByUrl('/dashboard'); }
 }
