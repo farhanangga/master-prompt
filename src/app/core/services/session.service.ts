@@ -1,0 +1,37 @@
+import { Injectable, signal } from '@angular/core';
+
+export interface User { name: string; username: string; bio: string; location: string; website: string; joined: string; photo: string; }
+
+// Data demo: ganti dengan API saat backend sudah ada
+const DEMO: User = {
+  name: 'Raka Pratama', username: 'raka', bio: 'I write prompts for images and code, and share the ones that work.',
+  location: 'Bandung, Indonesia', website: 'kawangroup.example', joined: 'March 2026', photo: '',
+};
+const KEY = 'mp-session';
+
+@Injectable({ providedIn: 'root' })
+export class Session {
+  loggedIn = signal(false);
+  user = signal(DEMO);
+  saved = signal<number[]>([2, 7, 13]);
+  liked = signal<number[]>([1, 4, 8, 10]);
+
+  constructor() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+      if (s) { this.loggedIn.set(s.loggedIn); this.user.set(s.user); this.saved.set(s.saved); this.liked.set(s.liked); }
+    } catch { /* SSR atau storage diblokir */ }
+  }
+  private persist() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ loggedIn: this.loggedIn(), user: this.user(), saved: this.saved(), liked: this.liked() }));
+    } catch { /* abaikan */ }
+  }
+  login(name?: string) { if (name) this.update({ name }); this.loggedIn.set(true); this.persist(); }
+  logout() { this.loggedIn.set(false); this.persist(); }
+  update(data: Partial<User>) { this.user.update(u => ({ ...u, ...data })); this.persist(); }
+  toggle(list: 'saved' | 'liked', id: number) {
+    this[list].update(a => a.includes(id) ? a.filter(x => x !== id) : [...a, id]);
+    this.persist();
+  }
+}

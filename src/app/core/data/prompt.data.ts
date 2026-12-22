@@ -15,5 +15,5 @@ const SAMPLES = [
 // Sample data: replace with real data or an API later
 export const PROMPTS: Prompt[] = Array.from({ length: 120 }, (_, i) => {
   const [title, category, text] = SAMPLES[i % SAMPLES.length];
-  return { id: i + 1, title: `${title} #${i + 1}`, category, text, author: ['Raka', 'Nadia', 'Bimo', 'Sinta'][i % 4], likes: 20 + (i * 37) % 180, views: ((10 + (i * 53) % 90) / 10).toFixed(1) + 'k', image: 'example.png' };
+  return { id: i + 1, title: `${title} #${i + 1}`, category, text, author: ['Raka', 'Nadia', 'Bimo', 'Sinta'][i % 4], likes: 20 + (i * 37) % 180, views: ((10 + (i * 53) % 90) / 10).toFixed(1) + 'k', image: 'example.png', tool: ['ChatGPT', 'Claude', 'Gemini'][i % 3], language: i % 7 < 4 ? 'English' : 'Indonesian', days: (119 - i) * 3 };
 });

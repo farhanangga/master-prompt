@@ -9,7 +9,7 @@
           models/             bentuk data (interface Prompt)
           data/               data prompt contoh
         layout/               navbar, footer
-        pages/                home, search, about, auth (sign in & sign up)
+        pages/                home, search, about, auth, dashboard, profile, settings
         shared/
           components/         prompt-card, prompt-modal, dropdown, icon, typed
           directives/         animasi muncul

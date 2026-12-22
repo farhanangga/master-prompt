@@ -4,8 +4,18 @@ import { SearchPage } from './pages/search/search.page';
 import { AuthPage } from './pages/auth/auth.page';
 import { AboutPage } from './pages/about/about.page';
 
+import { authGuard, guestGuard } from './core/guards/auth.guard';
+import { DashboardPage } from './pages/dashboard/dashboard.page';
+import { ProfilePage } from './pages/profile/profile.page';
+import { SettingsPage } from './pages/settings/settings.page';
+import { EditProfilePage } from './pages/settings/edit-profile.page';
+
 export const routes: Routes = [
-  { path: '', component: HomePage },
+  { path: '', component: HomePage, canActivate: [guestGuard] },
+  { path: 'dashboard', component: DashboardPage, canActivate: [authGuard] },
+  { path: 'profile', component: ProfilePage, canActivate: [authGuard] },
+  { path: 'settings', component: SettingsPage, canActivate: [authGuard] },
+  { path: 'settings/profile', component: EditProfilePage, canActivate: [authGuard] },
   { path: 'search', component: SearchPage },
   { path: 'about', component: AboutPage },
   { path: 'signin', component: AuthPage },
