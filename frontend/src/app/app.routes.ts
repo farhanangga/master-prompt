@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { HomePage } from './pages/home/home.page';
 import { SearchPage } from './pages/search/search.page';
 import { AuthPage } from './pages/auth/auth.page';
+import { ResultsPage } from './pages/results/results.page';
 import { AboutPage } from './pages/about/about.page';
 
 import { authGuard, guestGuard } from './core/guards/auth.guard';
@@ -22,6 +23,7 @@ export const routes: Routes = [
   { path: 'settings', component: SettingsPage, canActivate: [authGuard] },
   { path: 'settings/profile', component: EditProfilePage, canActivate: [authGuard] },
   { path: 'search', component: SearchPage },
+  { path: 'results', component: ResultsPage },
   { path: 'about', component: AboutPage },
   { path: 'signin', component: AuthPage, canActivate: [guestGuard] },
   { path: 'signup', component: AuthPage, canActivate: [guestGuard], data: { signup: true } },

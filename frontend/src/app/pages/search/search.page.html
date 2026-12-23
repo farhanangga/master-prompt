@@ -2,14 +2,7 @@
   <section class="hero compact">
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <h1>Search prompts</h1>
-  <div class="search focus">
-    <app-icon name="search" />
-    <input #box placeholder="Try: portrait, code review, content" aria-label="Search prompts" (input)="search(box.value)">
-    @if (query()) {
-      <button class="ico" aria-label="Clear search" (click)="box.value = ''; search(''); box.focus()"><app-icon name="close" /></button>
-    }
-    <app-dropdown [value]="order()" (picked)="order.set($event)" />
-  </div>
+  <app-search-bar placeholder="Try: portrait, code review, content" [autofocus]="true" />
   <div class="chips" appear>
     @for (c of categories; track c) {
       <button class="chip glass" [class.active]="c === category()" (click)="pick(c)">{{ c }}</button>

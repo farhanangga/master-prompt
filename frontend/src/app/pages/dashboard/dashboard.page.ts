@@ -1,8 +1,9 @@
-import { Component, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { AUTHORS, CATEGORIES, PROMPTS } from '../../core/data/prompt.data';
 import { Session } from '../../core/services/session.service';
 import { PromptCard } from '../../shared/components/prompt-card/prompt-card.component';
 import { Dropdown } from '../../shared/components/dropdown/dropdown.component';
+import { SearchBar } from '../../shared/components/search-bar/search-bar.component';
 import { Icon } from '../../shared/components/icon/icon.component';
 import { Appear } from '../../shared/directives/appear.directive';
 
@@ -17,17 +18,10 @@ import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, NgTemplateOutlet, Infinite, PromptCard, Appear, Icon, Dropdown],
+  imports: [RouterLink, NgTemplateOutlet, Infinite, PromptCard, Appear, Icon, Dropdown, SearchBar],
   templateUrl: './dashboard.page.html',
 })
 export class DashboardPage {
-  @ViewChild('list') list!: ElementRef<HTMLElement>;
-  // hasil baru ditampilkan dari atas
-  searchTop(q: string) {
-    this.set('q', q);
-    const el = this.list.nativeElement;
-    if (el.getBoundingClientRect().top < 0) el.scrollIntoView();
-  }
   private store = inject(PromptStore);
   session = inject(Session);
   categories = CATEGORIES;
@@ -38,23 +32,20 @@ export class DashboardPage {
     { key: 'likes', label: 'Likes', options: [{ value: '', label: 'Any number' }, { value: '50', label: '50 or more' }, { value: '100', label: '100 or more' }, { value: '150', label: '150 or more' }] },
     { key: 'show', label: 'Show', options: [{ value: '', label: 'All prompts' }, { value: 'saved', label: 'Saved by me' }, { value: 'liked', label: 'Liked by me' }] },
   ];
-  private empty = { q: '', category: 'All', tool: '', language: '', period: '', likes: '', show: '', author: '' };
+  private empty = { category: 'All', tool: '', language: '', period: '', likes: '', show: '', author: '' };
   f = signal(this.empty);
-  order = signal('new');
   limit = signal(20);
   panel = signal(false);
   active = computed(() => Object.entries(this.f()).filter(([k, v]) => v !== this.empty[k as keyof typeof this.empty]).length);
   results = computed(() => {
-    const f = this.f(), q = f.q.toLowerCase().trim();
+    const f = this.f();
     const mine = f.show === 'saved' ? this.session.saved() : f.show === 'liked' ? this.session.liked() : null;
     return this.store.all().filter(p =>
-      `${p.title} ${p.description ?? ''} ${p.text} ${p.author}`.toLowerCase().includes(q) &&
       (f.category === 'All' || p.category === f.category) &&
       (!f.author || p.author === f.author) &&
       (!f.tool || p.tool === f.tool) && (!f.language || p.language === f.language) &&
       (!f.period || p.days <= +f.period) && p.likes >= +f.likes && (!mine || mine.includes(p.id)))
-      .sort((a, b) => this.order() === 'likes' ? b.likes - a.likes
-        : this.order() === 'views' ? parseFloat(b.views) - parseFloat(a.views) : b.id - a.id);
+      .sort((a, b) => b.id - a.id);
   });
   people = AUTHORS.slice(1).map(name => {
     const own = PROMPTS.filter(p => p.author === name);
