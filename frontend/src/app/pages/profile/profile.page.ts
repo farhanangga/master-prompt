@@ -7,6 +7,8 @@ import { PromptCard } from '../../shared/components/prompt-card/prompt-card.comp
 
 import { Infinite } from '../../shared/directives/infinite.directive';
 
+import { PromptStore } from '../../core/services/prompt-store.service';
+
 @Component({
   selector: 'app-profile',
   standalone: true,
@@ -14,13 +16,14 @@ import { Infinite } from '../../shared/directives/infinite.directive';
   templateUrl: './profile.page.html',
 })
 export class ProfilePage {
+  private store = inject(PromptStore);
   session = inject(Session);
   tab = signal<'posts' | 'saved' | 'liked'>('posts');
   limit = signal(12);
   lists = computed(() => ({
-    posts: PROMPTS.filter(p => p.author === 'Raka').reverse(),
-    saved: PROMPTS.filter(p => this.session.saved().includes(p.id)),
-    liked: PROMPTS.filter(p => this.session.liked().includes(p.id)),
+    posts: [...this.store.all().filter(p => p.mine), ...PROMPTS.filter(p => p.author === 'Raka').reverse()],
+    saved: this.store.all().filter(p => this.session.saved().includes(p.id)),
+    liked: this.store.all().filter(p => this.session.liked().includes(p.id)),
   }));
   tabs = [['posts', 'Posts'], ['saved', 'Saved'], ['liked', 'Liked']] as const;
   total = computed(() => this.lists().posts.reduce((n, p) => n + p.likes, 0));

@@ -17,9 +17,7 @@ export class SidebarComponent {
   mini = signal(this.read());
   links = [
     { label: 'Home', icon: 'home', path: '/dashboard', query: {} },
-    { label: 'Trending', icon: 'trend', path: '/search', query: { sort: 'likes' } },
     { label: 'Explore', icon: 'compass', path: '/search', query: {} },
-    { label: 'About', icon: 'info', path: '/about', query: {} },
     { label: 'Settings', icon: 'settings', path: '/settings', query: {} },
   ];
   exact = { paths: 'exact', queryParams: 'exact', matrixParams: 'ignored', fragment: 'ignored' } as const;

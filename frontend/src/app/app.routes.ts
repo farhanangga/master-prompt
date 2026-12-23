@@ -10,12 +10,14 @@ import { ProfilePage } from './pages/profile/profile.page';
 import { SettingsPage } from './pages/settings/settings.page';
 import { EditProfilePage } from './pages/settings/edit-profile.page';
 
+import { CreatePage } from './pages/create/create.page';
 import { PostPage } from './pages/post/post.page';
 
 export const routes: Routes = [
   { path: '', component: HomePage, canActivate: [guestGuard] },
   { path: 'dashboard', component: DashboardPage, canActivate: [authGuard] },
   { path: 'dashboard/:author/:id', component: PostPage },
+  { path: 'create', component: CreatePage, canActivate: [authGuard] },
   { path: 'profile', component: ProfilePage, canActivate: [authGuard] },
   { path: 'settings', component: SettingsPage, canActivate: [authGuard] },
   { path: 'settings/profile', component: EditProfilePage, canActivate: [authGuard] },

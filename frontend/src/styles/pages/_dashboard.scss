@@ -31,3 +31,21 @@
     ul { display: flex; overflow-x: auto; gap: 10px; padding-bottom: 6px; scroll-snap-type: x mandatory; }
     li { flex: 0 0 auto; border: 1px solid #e5e5e5; scroll-snap-align: start; } }
 }
+
+.shell main.dash { padding-top: 0; }
+.shell .dash .hero.compact { min-height: 300px; }
+// hanya di kolom kiri, jadi tidak menutupi "Maybe you know this"
+.topbar { grid-column: 1; grid-row: 1 / span 2; align-self: start; position: sticky; top: 0; z-index: 15; min-width: 0; padding: 16px 0 10px; background: white; }
+.topbar-inner { display: flex; align-items: center; gap: 10px;
+  .search { flex: 1; min-width: 0; max-width: none; padding: 0 8px 0 16px; border-radius: 99px; box-shadow: none;
+    input { padding: 12px 0; font-size: .95rem; } }
+  .drop-btn { padding: 8px 12px; }
+  .btn { flex: none; min-height: 50px; } }
+.dash-top { padding-top: 84px; }
+.dash-results { min-height: 100dvh; scroll-margin-top: 90px; }
+.modal-body .desc { white-space: pre-line; overflow-wrap: anywhere; }
+
+@media (max-width: 1200px) { .topbar { grid-row: 1 / span 3; } }
+@media (max-width: 560px) {
+  .topbar-inner { .btn { width: 50px; padding: 0; span { display: none; } } }
+}

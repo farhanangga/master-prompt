@@ -1,14 +1,19 @@
 <main class="search-mode dash">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="search">
+        <app-icon name="search" />
+        <input #top [value]="f().q" placeholder="Search title, text or author" aria-label="Search prompts" (input)="searchTop(top.value)">
+        <app-dropdown [value]="order()" (picked)="order.set($event)" />
+      </div>
+      <a class="btn" routerLink="/create" aria-label="New prompt"><app-icon name="plus" /><span>New prompt</span></a>
+    </div>
+  </div>
   <div class="dash-top">
   <section class="hero compact">
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
     <h1>Hi, {{ session.user().name.split(' ')[0] }}</h1>
     <p>What do you want to make today?</p>
-    <div class="search">
-      <app-icon name="search" />
-      <input #box [value]="f().q" placeholder="Search title, text or author" aria-label="Search prompts" (input)="set('q', box.value)">
-      <app-dropdown [value]="order()" (picked)="order.set($event)" />
-    </div>
     <div class="chips">
       @for (c of categories; track c) {
         <button class="chip glass" [class.active]="c === f().category" [attr.aria-pressed]="c === f().category" (click)="set('category', c)">{{ c }}</button>
@@ -54,7 +59,7 @@
     </section>
   </aside>
 
-  <div class="dash-results">
+  <div class="dash-results" #list>
   @if (f().author) { <button class="chip by" (click)="set('author', '')">Prompts by {{ f().author }} <app-icon name="close" /></button> }
   <section class="grid">
     @for (p of results().slice(0, limit()); track p.id) { <app-prompt-card appear [prompt]="p" [eager]="$index < 4" />

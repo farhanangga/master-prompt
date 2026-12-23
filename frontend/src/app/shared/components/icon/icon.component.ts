@@ -16,6 +16,8 @@ const PATHS: Record<string, string> = {
   download: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3',
   search: 'M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16z M21 21l-4.300-4.300',
   close: 'M18 6 6 18 M6 6l12 12',
+  plus: 'M12 5v14 M5 12h14',
+  image: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M21 15l-5-5L5 21 M8.5 8.5h.01',
   menu: 'M3 6h18 M3 12h18 M3 18h18',
 };
 

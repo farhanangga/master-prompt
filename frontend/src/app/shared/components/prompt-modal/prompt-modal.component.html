@@ -11,7 +11,8 @@
         <span><app-icon name="eye" />{{ prompt.views }}</span>
       </div>
       <h2>{{ prompt.title }}</h2>
-      <p>A ready-to-use {{ prompt.category.toLowerCase() }} prompt. Replace the parts in square brackets to fit your needs.</p>
+      @if (prompt.description) { <p class="desc">{{ prompt.description }}</p> }
+      @else { <p>A ready-to-use {{ prompt.category.toLowerCase() }} prompt. Replace the parts in square brackets to fit your needs.</p> }
       <pre>{{ prompt.text }}</pre>
       <div class="actions">
         <button class="btn" (click)="act('copy')"><app-icon name="copy" />Copy</button>
@@ -19,6 +20,7 @@
         <button class="btn ghost" (click)="act('liked')"><app-icon name="heart" />{{ session.liked().includes(prompt.id) ? 'Liked' : 'Like' }}</button>
         <button class="btn ghost" (click)="act('saved')"><app-icon name="save" />{{ session.saved().includes(prompt.id) ? 'Saved' : 'Save' }}</button>
         <button class="btn ghost" (click)="share()"><app-icon name="share" />Share</button>
+        @if (prompt.mine && session.loggedIn()) { <button class="btn ghost" (click)="remove()">{{ confirming() ? 'Confirm delete' : 'Delete' }}</button> }
       </div>
       <h4>Try it in</h4>
       <div class="actions">

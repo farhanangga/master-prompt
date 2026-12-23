@@ -11,6 +11,7 @@
       <span>Joined {{ session.user().joined }}</span>
     </p>
     <p class="numbers"><span><b>{{ lists().posts.length }}</b> posts</span><span><b>{{ total() }}</b> likes received</span></p>
+    <a class="btn" routerLink="/create">New prompt</a>
     <a class="btn ghost" routerLink="/settings/profile">Edit profile</a>
   </section>
   <div class="tabs">

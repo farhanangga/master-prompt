@@ -6,6 +6,8 @@ import { Prompt } from '../../../core/data/prompt.data';
 import { Session } from '../../../core/services/session.service';
 import { Icon } from '../icon/icon.component';
 
+import { PromptStore } from '../../../core/services/prompt-store.service';
+
 @Component({
   selector: 'app-prompt-modal',
   standalone: true,
@@ -44,6 +46,13 @@ export class PromptModal implements OnInit, AfterViewInit, OnDestroy {
     if (kind === 'copy') navigator.clipboard?.writeText(this.prompt.text).then(() => this.note.set('Prompt copied.'));
     else if (kind === 'other') this.note.set('Comments will work once the backend is connected.');
     else this.session.toggle(kind, this.prompt.id);
+  }
+  private store = inject(PromptStore);
+  confirming = signal(false);
+  // klik pertama minta konfirmasi, klik kedua menghapus
+  remove() {
+    if (!this.confirming()) { this.confirming.set(true); return; }
+    if (this.store.remove(this.prompt.id)) this.router.navigateByUrl('/profile');
   }
   forGemini() {
     navigator.clipboard?.writeText(this.prompt.text)

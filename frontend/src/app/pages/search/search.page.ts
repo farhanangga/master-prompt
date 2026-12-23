@@ -1,6 +1,6 @@
 import { Component, ElementRef, inject, ViewChild, AfterViewInit, computed, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { CATEGORIES, PROMPTS } from '../../core/data/prompt.data';
+import { CATEGORIES } from '../../core/data/prompt.data';
 import { PromptCard } from '../../shared/components/prompt-card/prompt-card.component';
 import { Icon } from '../../shared/components/icon/icon.component';
 import { Dropdown } from '../../shared/components/dropdown/dropdown.component';
@@ -10,6 +10,8 @@ import { Infinite } from '../../shared/directives/infinite.directive';
 
 import { Session } from '../../core/services/session.service';
 
+import { PromptStore } from '../../core/services/prompt-store.service';
+
 @Component({
   selector: 'app-search',
   standalone: true,
@@ -17,6 +19,7 @@ import { Session } from '../../core/services/session.service';
   templateUrl: './search.page.html',
 })
 export class SearchPage implements AfterViewInit {
+  private store = inject(PromptStore);
   @ViewChild('box') box!: ElementRef<HTMLInputElement>;
   categories = CATEGORIES;
   query = signal('');
@@ -34,9 +37,9 @@ export class SearchPage implements AfterViewInit {
   }
   results = computed(() => {
     const q = this.query().toLowerCase().trim();
-    return PROMPTS.filter(p =>
+    return this.store.all().filter(p =>
       (this.category() === 'All' || p.category === this.category()) &&
-      `${p.title} ${p.text}`.toLowerCase().includes(q))
+      `${p.title} ${p.description ?? ''} ${p.text}`.toLowerCase().includes(q))
       .sort((a, b) => this.order() === 'likes' ? b.likes - a.likes
         : this.order() === 'views' ? parseFloat(b.views) - parseFloat(a.views) : b.id - a.id);
   });

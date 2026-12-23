@@ -23,6 +23,7 @@
 
 ## Mau ubah apa?
 - Isi prompt: app/core/data/prompt.data.ts
+- Posting prompt (drag and drop): app/pages/create/, data di app/core/services/prompt-store.service.ts
 - Menu navbar: app/layout/navbar/
 - Halaman baru: buat di app/pages/, lalu daftarkan di app/app.routes.ts
 - Tampilan HP: styles/base/_responsive.scss

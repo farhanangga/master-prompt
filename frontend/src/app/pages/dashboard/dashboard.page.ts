@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
 import { AUTHORS, CATEGORIES, PROMPTS } from '../../core/data/prompt.data';
 import { Session } from '../../core/services/session.service';
 import { PromptCard } from '../../shared/components/prompt-card/prompt-card.component';
@@ -10,13 +10,25 @@ import { Infinite } from '../../shared/directives/infinite.directive';
 
 import { NgTemplateOutlet } from '@angular/common';
 
+import { PromptStore } from '../../core/services/prompt-store.service';
+
+import { RouterLink } from '@angular/router';
+
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [NgTemplateOutlet, Infinite, PromptCard, Appear, Icon, Dropdown],
+  imports: [RouterLink, NgTemplateOutlet, Infinite, PromptCard, Appear, Icon, Dropdown],
   templateUrl: './dashboard.page.html',
 })
 export class DashboardPage {
+  @ViewChild('list') list!: ElementRef<HTMLElement>;
+  // hasil baru ditampilkan dari atas
+  searchTop(q: string) {
+    this.set('q', q);
+    const el = this.list.nativeElement;
+    if (el.getBoundingClientRect().top < 0) el.scrollIntoView();
+  }
+  private store = inject(PromptStore);
   session = inject(Session);
   categories = CATEGORIES;
   selects = [
@@ -35,8 +47,8 @@ export class DashboardPage {
   results = computed(() => {
     const f = this.f(), q = f.q.toLowerCase().trim();
     const mine = f.show === 'saved' ? this.session.saved() : f.show === 'liked' ? this.session.liked() : null;
-    return PROMPTS.filter(p =>
-      `${p.title} ${p.text} ${p.author}`.toLowerCase().includes(q) &&
+    return this.store.all().filter(p =>
+      `${p.title} ${p.description ?? ''} ${p.text} ${p.author}`.toLowerCase().includes(q) &&
       (f.category === 'All' || p.category === f.category) &&
       (!f.author || p.author === f.author) &&
       (!f.tool || p.tool === f.tool) && (!f.language || p.language === f.language) &&

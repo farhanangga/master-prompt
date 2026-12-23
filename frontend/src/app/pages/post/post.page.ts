@@ -1,11 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { PROMPTS } from '../../core/data/prompt.data';
 import { postPath } from '../../core/data/share';
 import { Session } from '../../core/services/session.service';
 import { PromptCard } from '../../shared/components/prompt-card/prompt-card.component';
 import { PromptModal } from '../../shared/components/prompt-modal/prompt-modal.component';
+
+import { PromptStore } from '../../core/services/prompt-store.service';
 
 @Component({
   selector: 'app-post',
@@ -26,10 +27,11 @@ import { PromptModal } from '../../shared/components/prompt-modal/prompt-modal.c
   `,
 })
 export class PostPage {
+  private store = inject(PromptStore);
   session = inject(Session);
   private router = inject(Router);
   private params = toSignal(inject(ActivatedRoute).paramMap);
   open = signal(true);
-  post = () => PROMPTS.find(p => postPath(p) === `/dashboard/${this.params()?.get('author')}/${this.params()?.get('id')}`);
+  post = () => this.store.all().find(p => postPath(p) === `/dashboard/${this.params()?.get('author')}/${this.params()?.get('id')}`);
   close() { this.open.set(false); this.router.navigateByUrl(this.session.loggedIn() ? '/dashboard' : '/'); }
 }
