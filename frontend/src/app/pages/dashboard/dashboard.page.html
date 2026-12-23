@@ -1,11 +1,7 @@
 <main class="search-mode dash">
   <div class="topbar">
     <div class="topbar-inner">
-      <div class="search">
-        <app-icon name="search" />
-        <input #top [value]="f().q" placeholder="Search title, text or author" aria-label="Search prompts" (input)="searchTop(top.value)">
-        <app-dropdown [value]="order()" (picked)="order.set($event)" />
-      </div>
+      <app-search-bar />
       <a class="btn" routerLink="/create" aria-label="New prompt"><app-icon name="plus" /><span>New prompt</span></a>
     </div>
   </div>
@@ -59,7 +55,7 @@
     </section>
   </aside>
 
-  <div class="dash-results" #list>
+  <div class="dash-results">
   @if (f().author) { <button class="chip by" (click)="set('author', '')">Prompts by {{ f().author }} <app-icon name="close" /></button> }
   <section class="grid">
     @for (p of results().slice(0, limit()); track p.id) { <app-prompt-card appear [prompt]="p" [eager]="$index < 4" />

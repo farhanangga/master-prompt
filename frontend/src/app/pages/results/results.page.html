@@ -1,0 +1,35 @@
+<main class="results">
+  <section class="hero compact">
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <app-search-bar [value]="q()" />
+  </section>
+
+  <div class="tabs">
+    <button [class.active]="tab() === 'prompts'" [attr.aria-pressed]="tab() === 'prompts'" (click)="show('prompts')">Prompts ({{ prompts().length }})</button>
+    <button [class.active]="tab() === 'accounts'" [attr.aria-pressed]="tab() === 'accounts'" (click)="show('accounts')">Accounts ({{ accounts().length }})</button>
+  </div>
+
+  @if (tab() === 'prompts') {
+    <section class="grid">
+      @for (p of prompts().slice(0, limit()); track p.id) {
+        <app-prompt-card [prompt]="p" [eager]="$index < 4" />
+      } @empty {
+        <p class="empty">No prompts found. Try another word.</p>
+      }
+    </section>
+    @if (prompts().length > limit()) { <div class="sentinel" [infinite]="limit()" (reached)="limit.set(limit() + 20)"></div> }
+  } @else {
+    <ul class="people accounts">
+      @for (u of accounts(); track u.name) {
+        <li>
+          <a class="person" routerLink="/results" [queryParams]="{ q: u.name }">
+            <i>{{ u.name[0] }}</i><span><b>{{ u.name }}</b><small>{{ u.count }} prompts, {{ u.likes }} likes</small></span>
+          </a>
+          <button class="btn follow" [class.ghost]="session.following().includes(u.name)" [attr.aria-pressed]="session.following().includes(u.name)" (click)="follow(u.name)">{{ session.following().includes(u.name) ? 'Following' : 'Follow' }}</button>
+        </li>
+      } @empty {
+        <li class="empty">No accounts found. Try a name.</li>
+      }
+    </ul>
+  }
+</main>

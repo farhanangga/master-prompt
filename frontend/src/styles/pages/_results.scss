@@ -1,0 +1,30 @@
+app-search-bar { display: block; width: 100%; min-width: 0; }
+// di topbar Home, kotak pencarian mengisi sisa ruang di samping tombol New prompt
+.topbar-inner app-search-bar { flex: 1;
+  .search { min-height: 52px; } }
+.search input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
+.search { padding-block: 6px; padding-right: 6px;
+  button.btn.go { display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-height: 0; padding: 0; } }
+
+.shell main.results, main.results { width: min(1400px, 100% - 32px); min-height: 70dvh; padding-block: 16px 48px;
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 18px; }
+  // latar seperti Explore, tetapi lebih pendek
+  .hero.compact { min-height: 160px; padding: 32px 16px; } }
+
+@media (max-width: 860px) {
+  .shell main.results, main.results {
+    padding-top: 0;
+
+    .hero.compact { min-height: 0; margin: 0 -16px; padding: 12px; border-radius: 0; }
+    .aurora { clip-path: inset(0); }
+    .tabs { margin-top: 0; }
+  }
+
+  .shell main.results .grid, main.results .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+  }
+}
+
+.people.accounts { display: grid; gap: 8px; list-style: none;
+  a.person { color: inherit; } }
