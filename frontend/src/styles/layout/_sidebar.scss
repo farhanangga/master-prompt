@@ -4,7 +4,7 @@
 .content { flex: 1; min-width: 0; }
 app-sidebar { flex: none; position: sticky; top: 0; z-index: 20; width: 240px; height: 100dvh; transition: width .3s ease;
   &.mini { width: 76px; } }
-.fab, .scrim, .dismiss { display: none !important; }
+.side nav a.tab-profile { display: none; }
 .side { display: flex; flex-direction: column; gap: 20px; height: 100%; padding: 16px 14px; background: white; border-right: 1px solid #e5e5e5; overflow: hidden auto;
   nav { display: grid; gap: 4px; }
   nav a, .me { display: flex; align-items: center; gap: 14px; min-height: 46px; padding: 0 14px; border-radius: 12px; font-weight: 600; font-size: .92rem; transition: background .2s, color .2s;
@@ -29,11 +29,11 @@ app-sidebar { flex: none; position: sticky; top: 0; z-index: 20; width: 240px; h
 
 @media (max-width: 860px) {
   .shell { display: block; }
+  .shell .content { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
   app-sidebar, app-sidebar.mini { display: contents; }
-  .fab { display: grid !important; place-items: center; position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 10; width: 52px; height: 52px; border: 1px solid white; border-radius: 50%; background: black; color: white; box-shadow: 0 8px 24px rgba(black, .3); cursor: pointer; }
-  .scrim { display: block !important; position: fixed; inset: 0; z-index: 20; background: rgba(black, .5); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
-  .side { position: fixed; inset: 0 auto 0 0; z-index: 21; width: min(280px, 84vw); height: auto; translate: -100% 0; visibility: hidden; transition: translate .3s ease, visibility .3s; }
-  .open { .side { translate: 0 0; visibility: visible; } .scrim { opacity: 1; visibility: visible; } }
-  .shrink { display: none !important; }
-  .dismiss { display: grid !important; }
+  .side { position: fixed; inset: auto 0 0; z-index: 20; height: auto; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); border-right: 0; border-top: 1px solid #e5e5e5; overflow: visible;
+    nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    nav a { flex-direction: column; justify-content: center; gap: 3px; min-height: 52px; padding: 0; font-size: .72rem; } }
+  .side nav a.tab-profile { display: flex; }
+  .side-head, .side .me { display: none; }
 }

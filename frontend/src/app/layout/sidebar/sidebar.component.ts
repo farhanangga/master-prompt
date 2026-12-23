@@ -1,4 +1,4 @@
-import { Component, HostListener, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Session } from '../../core/services/session.service';
 import { Avatar } from '../../shared/components/avatar/avatar.component';
@@ -9,11 +9,10 @@ import { Icon } from '../../shared/components/icon/icon.component';
   standalone: true,
   imports: [RouterLink, RouterLinkActive, Icon, Avatar],
   templateUrl: './sidebar.component.html',
-  host: { '[class.mini]': 'mini()', '[class.open]': 'open()' },
+  host: { '[class.mini]': 'mini()' },
 })
 export class SidebarComponent {
   session = inject(Session);
-  open = signal(false);
   mini = signal(this.read());
   links = [
     { label: 'Home', icon: 'home', path: '/dashboard', query: {} },
@@ -26,5 +25,4 @@ export class SidebarComponent {
     this.mini.update(v => !v);
     try { localStorage.setItem('mp-mini', this.mini() ? '1' : '0'); } catch { /* abaikan */ }
   }
-  @HostListener('document:keydown.escape') close() { this.open.set(false); }
 }
