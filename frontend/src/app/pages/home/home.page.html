@@ -1,0 +1,31 @@
+<main>
+  <section class="hero">
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1 aria-label="Find, save, and share your prompt"><app-typed /></h1>
+    <p>Trending prompts for images, coding, marketing, writing and video.</p>
+    <button class="search" (click)="go()">
+      <app-icon name="search" /><span>What prompt are you looking for?</span><b class="btn">Search</b>
+    </button>
+    <div class="chips">
+      @for (c of categories; track c) {
+        <a class="chip glass" routerLink="/search" [queryParams]="{ cat: c }">{{ c }}</a>
+      }
+    </div>
+    <div class="stats">
+      <span><b>{{ total() }}</b> prompts</span><span><b>{{ categories.length }}</b> categories</span><span><b>3</b> AI tools</span>
+    </div>
+  </section>
+
+  <section class="grid">
+    @for (p of visible(); track p.id) {
+      <app-prompt-card appear [prompt]="p" [eager]="$index < 4" [style.--delay]="($index % 4) * 90 + 'ms'" />
+    }
+  </section>
+  <div class="more">
+    @if (limit() < 100) {
+      <button class="btn big" (click)="limit.set(limit() + 20)">Show more</button>
+    } @else {
+      <a class="btn big" routerLink="/signin">Sign in to show more</a>
+    }
+  </div>
+</main>

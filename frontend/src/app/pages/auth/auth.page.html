@@ -1,0 +1,18 @@
+<main class="auth">
+  <aside class="hero">
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h2 aria-label="Find, save, and share your prompt"><app-typed /></h2>
+    <p>Join Master Prompt to keep your favorite prompts in one place.</p>
+  </aside>
+  <form (submit)="$event.preventDefault(); submit(nameBox?.value)">
+    <img class="auth-logo" src="icon-1.png" alt="Master Prompt logo">
+    <h1>{{ signup ? 'Create account' : 'Welcome back' }}</h1>
+    @if (signup) { <label>Name<input #n (input)="nameBox = n" placeholder="Your full name" required autocomplete="name"></label> }
+    <label>Email<input type="email" placeholder="you@example.com" required autocomplete="email"></label>
+    <label>Password<input type="password" placeholder="At least 8 characters" required minlength="8" [autocomplete]="signup ? 'new-password' : 'current-password'"></label>
+    <button class="btn big">{{ signup ? 'Sign up' : 'Sign in' }}</button>
+    <p><small>Demo mode: any email and password will sign you in.</small></p>
+    <p>{{ signup ? 'Already have an account?' : "Don't have an account?" }}
+      <a [routerLink]="signup ? '/signin' : '/signup'">{{ signup ? 'Sign in' : 'Sign up' }}</a></p>
+  </form>
+</main>

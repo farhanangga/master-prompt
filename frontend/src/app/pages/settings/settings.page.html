@@ -1,0 +1,14 @@
+<main class="settings">
+  <h1>Settings</h1>
+  <h2>Account</h2>
+  <ul>
+    <li><a routerLink="/settings/profile">Edit profile<small>Photo, name, description</small></a></li>
+    <li><a routerLink="/profile">My profile<small>Posts, saved and liked</small></a></li>
+  </ul>
+  <h2>Website</h2>
+  <ul>
+    <li><a routerLink="/about">About Master Prompt<small>Who built it</small></a></li>
+    <li><div>Version<small>{{ version }}</small></div></li>
+  </ul>
+  <ul><li><button class="danger" (click)="logout()">Log out</button></li></ul>
+</main>

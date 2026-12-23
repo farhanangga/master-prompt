@@ -1,0 +1,27 @@
+<main class="profile">
+  <div class="cover hero"><div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div></div>
+  <section class="bio">
+    <app-avatar class="large" />
+    <h1>{{ session.user().name }}</h1>
+    <p class="muted">&#64;{{ session.user().username }}</p>
+    <p>{{ session.user().bio }}</p>
+    <p class="muted info">
+      @if (session.user().location) { <span>{{ session.user().location }}</span> }
+      @if (session.user().website) { <span>{{ session.user().website }}</span> }
+      <span>Joined {{ session.user().joined }}</span>
+    </p>
+    <p class="numbers"><span><b>{{ lists().posts.length }}</b> posts</span><span><b>{{ total() }}</b> likes received</span></p>
+    <a class="btn" routerLink="/create">New prompt</a>
+    <a class="btn ghost" routerLink="/settings/profile">Edit profile</a>
+  </section>
+  <div class="tabs">
+    @for (t of tabs; track t[0]) {
+      <button [class.active]="tab() === t[0]" [attr.aria-pressed]="tab() === t[0]" (click)="open(t[0])">{{ t[1] }} <small>{{ lists()[t[0]].length }}</small></button>
+    }
+  </div>
+  <section class="grid">
+    @for (p of lists()[tab()].slice(0, limit()); track p.id) { <app-prompt-card [prompt]="p" [eager]="$index < 4" /> }
+    @empty { <p class="empty">Nothing here yet. Save or like a prompt and it will show up.</p> }
+  </section>
+  @if (lists()[tab()].length > limit()) { <div class="sentinel" [infinite]="limit()" (reached)="limit.set(limit() + 12)"></div> }
+</main>

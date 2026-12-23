@@ -1,0 +1,15 @@
+@use 'styles/base/global';
+@use 'styles/layout/navbar';
+@use 'styles/layout/footer';
+@use 'styles/components/button';
+@use 'styles/components/hero';
+@use 'styles/components/search';
+@use 'styles/components/card';
+@use 'styles/components/modal';
+@use 'styles/pages/pages';
+@use 'styles/base/responsive';
+@use 'styles/pages/account';
+@use 'styles/layout/sidebar';
+@use 'styles/pages/dashboard';
+@use 'styles/pages/create';
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');

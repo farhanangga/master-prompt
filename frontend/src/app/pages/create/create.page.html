@@ -1,0 +1,45 @@
+<main class="create">
+  <header>
+    <h1>New prompt</h1>
+    <p class="muted">Drop the result image anywhere on this page, or paste it.</p>
+  </header>
+
+  <div class="stage">
+    <div class="drop" [class.over]="dragging()" [class.filled]="image()">
+      <label>
+        <input #file class="sr" type="file" accept="image/jpeg,image/png,image/webp,image/gif" [attr.aria-label]="image() ? 'Replace image' : 'Choose image'" (change)="pick(file)">
+        @if (image()) {
+          @for (src of [image()]; track src) { <img [src]="src" alt="Preview of your image"> }
+          <span class="caption">{{ title() || 'Your title shows here' }}</span>
+        } @else {
+          <span class="stack" aria-hidden="true"><i></i><i></i><i><app-icon name="image" /></i></span>
+          <b>{{ busy() ? 'Processing image…' : 'Drag your image here' }}</b>
+          <small>or click to browse. JPG, PNG, WebP or GIF, up to 10 MB.</small>
+        }
+      </label>
+      @if (image()) { <button type="button" class="ico" aria-label="Remove image" title="Remove image" (click)="clear()"><app-icon name="close" /></button> }
+    </div>
+    <div class="meta"><i>{{ session.user().username.charAt(0).toUpperCase() }}</i><b>{{ session.user().username }}</b><span>{{ category() }}</span><span>{{ tool() }}</span></div>
+  </div>
+
+  <form novalidate (submit)="publish($event)">
+    <label>Title<input #t maxlength="80" required placeholder="Cinematic golden hour portrait" [value]="title()" (input)="title.set(t.value)"></label>
+    <label>Description (optional)<textarea #d rows="3" maxlength="300" placeholder="What does this prompt make, and when is it useful?" [value]="description()" (input)="description.set(d.value)"></textarea>
+      <small class="muted">{{ description().length }}/300</small></label>
+    <label>Prompt<textarea #p rows="7" maxlength="4000" required placeholder="Create a portrait of [subject] in golden hour light…" [value]="text()" (input)="text.set(p.value)"></textarea>
+      <small class="muted">Put parts others should change in [brackets]. {{ text().length }}/4000</small></label>
+    <fieldset><legend>Category</legend>
+      @for (c of categories; track c) { <button type="button" class="chip" [class.active]="category() === c" [attr.aria-pressed]="category() === c" (click)="category.set(c)">{{ c }}</button> }
+    </fieldset>
+    <fieldset><legend>AI tool</legend>
+      @for (c of tools; track c) { <button type="button" class="chip" [class.active]="tool() === c" [attr.aria-pressed]="tool() === c" (click)="tool.set(c)">{{ c }}</button> }
+    </fieldset>
+    <fieldset><legend>Language</legend>
+      @for (c of languages; track c) { <button type="button" class="chip" [class.active]="language() === c" [attr.aria-pressed]="language() === c" (click)="language.set(c)">{{ c }}</button> }
+    </fieldset>
+    <p class="error" role="alert">{{ error() }}</p>
+    <button class="btn big" [disabled]="busy()">Publish prompt</button>
+  </form>
+
+  @if (dragging()) { <div class="veil" aria-hidden="true"><b>Drop to add your image</b></div> }
+</main>

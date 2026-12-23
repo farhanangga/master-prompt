@@ -1,0 +1,16 @@
+<div class="thumb">
+  @if (!broken()) { <img [src]="prompt.image" alt="" [attr.loading]="eager ? 'eager' : 'lazy'" (error)="broken.set(true)"> }
+  <button class="open" (click)="open.set(true)" [attr.aria-label]="'View ' + prompt.title"></button>
+  <div class="overlay">
+    <span aria-live="polite">{{ copied() ? 'Copied' : prompt.title }}</span>
+    <button class="ico" title="Copy prompt" aria-label="Copy prompt" (click)="act('copy')"><app-icon name="copy" /></button>
+    <button class="ico" title="Save" aria-label="Save" [class.on]="session.saved().includes(prompt.id)" [attr.aria-pressed]="session.saved().includes(prompt.id)" (click)="act('saved')"><app-icon name="save" /></button>
+    <button class="ico" title="Like" aria-label="Like" [class.on]="session.liked().includes(prompt.id)" [attr.aria-pressed]="session.liked().includes(prompt.id)" (click)="act('liked')"><app-icon name="heart" /></button>
+  </div>
+</div>
+<div class="meta">
+  <i>{{ prompt.author[0] }}</i><b>{{ prompt.author }}</b>
+  <span><app-icon name="heart" />{{ prompt.likes }}</span>
+  <span><app-icon name="eye" />{{ prompt.views }}</span>
+</div>
+@if (open()) { <app-prompt-modal [prompt]="prompt" (closed)="open.set(false)" /> }

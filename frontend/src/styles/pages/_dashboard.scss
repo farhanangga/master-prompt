@@ -1,0 +1,51 @@
+@use '../abstracts/variables' as *;
+
+.shell main { width: min(1500px, 100% - 32px); }
+.shell .grid { grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); }
+.shell .hero.compact { min-height: 360px; }
+
+.shell main.dash { display: grid; grid-template-columns: minmax(0, 1fr) 280px; grid-template-areas: 'top people' 'results people'; grid-template-rows: auto 1fr; column-gap: 24px; align-items: start; }
+.dash-top { grid-area: top; min-width: 0; }
+.dash-results { grid-area: results; min-width: 0; }
+.by { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+
+.rail { grid-area: people; position: sticky; top: 16px; display: grid; gap: 16px; margin-top: 16px; max-height: calc(100dvh - 32px); overflow-y: auto; }
+.people { min-width: 0; border: 1px solid #e5e5e5; border-radius: 16px; padding: 18px 14px;
+  h2 { font: 800 1.2rem $display; margin-bottom: 10px; }
+  ul { list-style: none; display: grid; gap: 4px; }
+  li { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 12px; &:hover, &.picked { background: #f4f4f4; } }
+  .person { display: flex; flex: 1; min-width: 0; align-items: center; gap: 10px; border: 0; background: none; text-align: left; cursor: pointer;
+    i { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: black; color: white; font-style: normal; font-weight: 700; }
+    span { display: grid; min-width: 0; } small { color: #666; font-size: .72rem; } }
+  .follow { padding: 6px 12px; font-size: .75rem; } }
+.people.inline { display: none; }
+.shell main.post, main.post { width: min(420px, 100% - 32px); display: grid; gap: 20px; justify-items: stretch; padding-block: 40px 72px; }
+.sentinel { height: 1px; margin-bottom: 48px; }
+
+@media (max-width: 1200px) {
+  .shell main.dash { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'top' 'people' 'results'; grid-template-rows: none; }
+  .rail { position: static; min-width: 0; margin: 0 0 20px; max-height: none; overflow: visible; }
+  .rail .wide { display: none; }
+  .rail app-prompt-card { max-width: 420px; }
+  .people.inline { display: block; grid-column: 1 / -1;
+    ul { display: flex; overflow-x: auto; gap: 10px; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+    li { flex: 0 0 auto; border: 1px solid #e5e5e5; scroll-snap-align: start; } }
+}
+
+.shell main.dash { padding-top: 0; }
+.shell .dash .hero.compact { min-height: 300px; }
+// hanya di kolom kiri, jadi tidak menutupi "Maybe you know this"
+.topbar { grid-column: 1; grid-row: 1 / span 2; align-self: start; position: sticky; top: 0; z-index: 15; min-width: 0; padding: 16px 0 10px; background: white; }
+.topbar-inner { display: flex; align-items: center; gap: 10px;
+  .search { flex: 1; min-width: 0; max-width: none; padding: 0 8px 0 16px; border-radius: 99px; box-shadow: none;
+    input { padding: 12px 0; font-size: .95rem; } }
+  .drop-btn { padding: 8px 12px; }
+  .btn { flex: none; min-height: 50px; } }
+.dash-top { padding-top: 84px; }
+.dash-results { min-height: 100dvh; scroll-margin-top: 90px; }
+.modal-body .desc { white-space: pre-line; overflow-wrap: anywhere; }
+
+@media (max-width: 1200px) { .topbar { grid-row: 1 / span 3; } }
+@media (max-width: 560px) {
+  .topbar-inner { .btn { width: 50px; padding: 0; span { display: none; } } }
+}
