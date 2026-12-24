@@ -29,6 +29,10 @@ export class Session {
       localStorage.setItem(KEY, JSON.stringify({ loggedIn: this.loggedIn(), user: this.user(), saved: this.saved(), liked: this.liked(), following: this.following() }));
     } catch { /* abaikan */ }
   }
+  profileLink(author: string, mine?: boolean) {
+    const own = mine || author === 'Raka' || author === this.user().username;
+    return ['/', own ? this.user().username : author.toLowerCase()];
+  }
   login(name?: string) { if (name) this.update({ name }); this.loggedIn.set(true); this.persist(); }
   logout() { this.loggedIn.set(false); this.persist(); }
   update(data: Partial<User>) { this.user.update(u => ({ ...u, ...data })); this.persist(); }

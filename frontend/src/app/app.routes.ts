@@ -27,5 +27,7 @@ export const routes: Routes = [
   { path: 'about', component: AboutPage },
   { path: 'signin', component: AuthPage, canActivate: [guestGuard] },
   { path: 'signup', component: AuthPage, canActivate: [guestGuard], data: { signup: true } },
+  // harus setelah semua halaman lain: (domain)/username
+  { path: ':username', component: ProfilePage },
   { path: '**', redirectTo: '' },
 ];

@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, inject, signal } from '@angular/core';
 import { Location } from '@angular/common';
 import { postPath } from '../../../core/data/share';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Prompt } from '../../../core/data/prompt.data';
 import { Session } from '../../../core/services/session.service';
 import { Icon } from '../icon/icon.component';
@@ -11,7 +11,7 @@ import { PromptStore } from '../../../core/services/prompt-store.service';
 @Component({
   selector: 'app-prompt-modal',
   standalone: true,
-  imports: [Icon],
+  imports: [Icon, RouterLink],
   templateUrl: './prompt-modal.component.html',
 })
 export class PromptModal implements OnInit, AfterViewInit, OnDestroy {
@@ -24,6 +24,11 @@ export class PromptModal implements OnInit, AfterViewInit, OnDestroy {
   }
   ngOnDestroy() {
     if (this.location.path() === postPath(this.prompt)) this.location.replaceState(this.back);
+  }
+  // kalau sudah berada di profil itu, cukup tutup modal
+  leave() {
+    const target = this.session.profileLink(this.prompt.author, this.prompt.mine)[1];
+    if (this.back === '/' + target || (this.back === '/profile' && target === this.session.user().username)) this.dlg.nativeElement.close();
   }
   share() {
     const url = window.location.origin + this.location.prepareExternalUrl(postPath(this.prompt));
