@@ -20,14 +20,14 @@
     .detail { padding: 0 16px; }
     .meta { padding: 0; } }
 
-  // Home: gambar penuh dari tepi ke tepi, tanpa celah dan border
-  main.home .grid, .shell main.dash .grid { grid-template-columns: minmax(0, 1fr); margin-inline: -16px; gap: 22px;
+  // Home setelah login: gambar penuh dari tepi ke tepi, tanpa celah dan border
+  .shell main.dash .grid { grid-template-columns: minmax(0, 1fr); margin-inline: -16px; gap: 22px;
     .thumb { aspect-ratio: auto; min-height: 200px; border: 0; border-radius: 0;
       img { display: block; height: auto; } }
     .meta { padding-inline: 12px; } }
 
-  // Explore dan Profile: tanpa judul dan tombol di kartu
-  .search-mode:not(.dash) .thumb .overlay, main.profile .thumb .overlay { display: none; }
+  // Explore, Results, dan Profile: tanpa judul dan tombol di kartu
+  .search-mode:not(.dash) .thumb .overlay, main.results .thumb .overlay, main.profile .thumb .overlay { display: none; }
 
   // Header profil yang rapat
   main.profile {
@@ -40,6 +40,65 @@
       .info { justify-content: flex-start; gap: 2px 12px; font-size: .78rem; }
       .numbers { justify-content: space-around; padding: 8px; background: #f4f4f4; border-radius: 12px; font-size: .8rem;
         b { font: 800 1.1rem 'Bricolage Grotesque', sans-serif; } }
-      > a { grid-column: auto; text-align: center; justify-content: center; } }
+      .profile-actions > :not(.share) { flex: 1; text-align: center; justify-content: center; } }
+    .numbers span { display: grid; justify-items: center; }
     .tabs { margin: 10px 0; button { padding-block: 10px; } } }
 }
+
+.menu-auth { display: none; }
+
+// Menu landing page: layar penuh
+@media (max-width: 860px) {
+  html:has(.nav nav.show) { overflow: hidden; }
+  .nav nav.show { height: calc(100dvh - 100%); overflow-y: auto; gap: 0; padding: 8px 20px calc(24px + env(safe-area-inset-bottom, 0px)); text-align: left; border: 0;
+    .link { justify-content: flex-start; flex: none; height: 60px; border-radius: 0; border-bottom: 1px solid #eee; font-size: 1.25rem; }
+    .menu-auth { display: grid; gap: 10px; margin-top: auto; padding-top: 24px;
+      .btn { height: 48px; font-size: 1rem; } } }
+  .nav:has(nav.show) .nav-end .btn { display: none; }
+}
+
+// Landing page mobile
+@media (max-width: 560px) {
+  .nav { gap: 8px;
+    .logo { font-size: 1rem; white-space: nowrap; gap: 7px; img { height: 26px; } }
+    .nav-end { gap: 4px; flex: none;
+      .btn { white-space: nowrap; padding: 8px 14px; font-size: .8rem; line-height: 1.2; }
+      .btn.ghost { border-color: transparent; padding-inline: 8px; } } }
+  @media (max-width: 340px) { .nav .nav-end .btn.ghost { display: none; } }
+
+  main.home {
+    .hero { min-height: calc(100svh - 86px); margin: 12px 0 20px; padding: 32px 20px; border-radius: 24px; align-items: stretch; justify-content: space-between; text-align: left;
+      h1 { font-size: clamp(2.3rem, 12vw, 3.2rem); line-height: 1.05; min-height: 3.15em; max-width: none; margin: 0; display: flex; align-items: center;
+        > * { display: block; } }
+      > p { margin: 0; font-size: .9rem; }
+      .search { padding: 6px 6px 6px 16px;
+        app-icon { display: none; }
+        span { min-width: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .8rem; } }
+      .chips { justify-content: flex-start; margin: 0; gap: 8px;
+        .chip { padding: 6px 14px; font-size: .85rem; } }
+      .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 14px; border-top: 1px solid rgba(white, .2);
+        b { display: block; } } }
+
+    // 2 kolom, sama seperti halaman search
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px;
+      .thumb .overlay { display: none; }
+      .meta { gap: 5px; font-size: .72rem;
+        b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } } }
+  }
+}
+
+// Kategori di hero: baris rata dan sama lebar di mobile
+@media (max-width: 560px) {
+  main.home .hero .chips, main.search-mode .hero .chips {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-self: stretch; gap: 8px;
+    .chip { grid-column: span 2; display: flex; justify-content: center; padding: 8px 4px; font-size: .84rem; }
+    // kalau hanya 5 kategori, dua yang terakhir membagi satu baris penuh
+    .chip:nth-child(4):nth-last-child(2), .chip:nth-child(5):last-child { grid-column: span 3; } }
+}
+
+// Kategori di halaman hasil: satu baris yang bisa digeser
+main.results .hero.compact .chips {
+  align-self: stretch; min-width: 0; flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; scrollbar-width: none; margin: 14px 0 0; padding-block: 2px;
+  .chip { flex: none; } }
+@media (max-width: 860px) {
+  main.results .hero.compact .chips { justify-content: flex-start; margin: 10px -12px 0; padding-inline: 12px; } }
