@@ -1,8 +1,17 @@
 <dialog #dlg class="modal" (close)="closed.emit()" (click)="$event.target === dlg && dlg.close()">
-  <div class="modal-body">
+  <div class="modal-top">
+    <span class="brand"><img src="icon-1.png" alt="">Master Prompt</span>
     <button class="ico close" aria-label="Close" (click)="dlg.close()"><app-icon name="close" /></button>
+  </div>
+  <div class="modal-body">
     <div class="media">
       @if (!broken()) { <img [src]="prompt.image" [alt]="prompt.title" (error)="broken.set(true)"> }
+      <div class="overlay">
+        <span></span>
+        <button class="ico" title="Copy prompt" aria-label="Copy prompt" (click)="act('copy')"><app-icon name="copy" /></button>
+        <button class="ico" title="Save" aria-label="Save" [class.on]="session.saved().includes(prompt.id)" [attr.aria-pressed]="session.saved().includes(prompt.id)" (click)="act('saved')"><app-icon name="save" /></button>
+        <button class="ico" title="Like" aria-label="Like" [class.on]="session.liked().includes(prompt.id)" [attr.aria-pressed]="session.liked().includes(prompt.id)" (click)="act('liked')"><app-icon name="heart" /></button>
+      </div>
     </div>
     <div class="detail">
       <div class="meta">
@@ -11,22 +20,22 @@
         <span><app-icon name="eye" />{{ prompt.views }}</span>
       </div>
       <h2>{{ prompt.title }}</h2>
-      @if (prompt.description) { <p class="desc">{{ prompt.description }}</p> }
-      @else { <p>A ready-to-use {{ prompt.category.toLowerCase() }} prompt. Replace the parts in square brackets to fit your needs.</p> }
-      <pre>{{ prompt.text }}</pre>
+      @if (prompt.description; as d) {
+        <p class="desc">{{ fullDesc() ? d : cut(d, 160) }}</p>
+        @if (cut(d, 160) !== d) { <button type="button" class="expand" [attr.aria-expanded]="fullDesc()" (click)="fullDesc.set(!fullDesc())">{{ fullDesc() ? 'Lebih sedikit' : 'Selengkapnya' }}</button> }
+      } @else { <p>A ready-to-use {{ prompt.category.toLowerCase() }} prompt. Replace the parts in square brackets to fit your needs.</p> }
+      <pre>{{ fullText() ? prompt.text : cut(prompt.text, 300) }}</pre>
+      @if (cut(prompt.text, 300) !== prompt.text) { <button type="button" class="expand" [attr.aria-expanded]="fullText()" (click)="fullText.set(!fullText())">{{ fullText() ? 'Lebih sedikit' : 'Selengkapnya' }}</button> }
       <div class="actions">
-        <button class="btn" (click)="act('copy')"><app-icon name="copy" />Copy</button>
         @if (!broken()) { <a class="btn ghost" [href]="prompt.image" download><app-icon name="download" />Download</a> }
-        <button class="btn ghost" (click)="act('liked')"><app-icon name="heart" />{{ session.liked().includes(prompt.id) ? 'Liked' : 'Like' }}</button>
-        <button class="btn ghost" (click)="act('saved')"><app-icon name="save" />{{ session.saved().includes(prompt.id) ? 'Saved' : 'Save' }}</button>
         <button class="btn ghost" (click)="share()"><app-icon name="share" />Share</button>
         @if (prompt.mine && session.loggedIn()) { <button class="btn ghost" (click)="remove()">{{ confirming() ? 'Confirm delete' : 'Delete' }}</button> }
       </div>
       <h4>Try it in</h4>
       <div class="actions">
-        <a class="btn ghost" target="_blank" rel="noopener" [href]="'https://chatgpt.com/?q=' + encoded">ChatGPT</a>
-        <a class="btn ghost" target="_blank" rel="noopener" [href]="'https://claude.ai/new?q=' + encoded">Claude</a>
-        <a class="btn ghost" target="_blank" rel="noopener" href="https://gemini.google.com/app" (click)="forGemini()">Gemini</a>
+        @for (t of prompt.tools; track t) {
+          <a class="btn ghost" target="_blank" rel="noopener" [href]="link(t)" (click)="t === 'Gemini' && forGemini()">{{ t }}</a>
+        }
       </div>
       <small aria-live="polite">{{ note() }}</small>
       <h4>Comments</h4>

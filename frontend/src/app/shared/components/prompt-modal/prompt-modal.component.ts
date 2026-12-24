@@ -38,7 +38,20 @@ export class PromptModal implements OnInit, AfterViewInit, OnDestroy {
   private router = inject(Router);
   broken = signal(false);
   note = signal('');
-  get encoded() { return encodeURIComponent(this.prompt.text); }
+  fullDesc = signal(false);
+  fullText = signal(false);
+  // potong berdasarkan jumlah huruf dan baris
+  cut(text: string, max: number) {
+    const short = text.split('\n').slice(0, 6).join('\n').slice(0, max);
+    return short === text ? text : short.trimEnd() + '…';
+  }
+  link(tool: string) {
+    const q = encodeURIComponent(this.prompt.text);
+    if (tool === 'Claude') return 'https://claude.ai/new?q=' + q;
+    // Gemini tidak menerima prompt lewat URL, jadi disalin dulu
+    if (tool === 'Gemini') return 'https://gemini.google.com/app';
+    return 'https://chatgpt.com/?q=' + q;
+  }
   ngAfterViewInit() { this.dlg.nativeElement.showModal(); }
   session = inject(Session);
   act(kind: 'copy' | 'saved' | 'liked' | 'other') {

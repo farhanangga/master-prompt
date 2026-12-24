@@ -19,7 +19,7 @@
       </label>
       @if (image()) { <button type="button" class="ico" aria-label="Remove image" title="Remove image" (click)="clear()"><app-icon name="close" /></button> }
     </div>
-    <div class="meta"><i>{{ session.user().username.charAt(0).toUpperCase() }}</i><b>{{ session.user().username }}</b><span>{{ category() }}</span><span>{{ tool() }}</span></div>
+    <div class="meta"><i>{{ session.user().username.charAt(0).toUpperCase() }}</i><b>{{ session.user().username }}</b><span>{{ category() }}</span><span>{{ selected().join(', ') }}</span></div>
   </div>
 
   <form novalidate (submit)="publish($event)">
@@ -31,8 +31,8 @@
     <fieldset><legend>Category</legend>
       @for (c of categories; track c) { <button type="button" class="chip" [class.active]="category() === c" [attr.aria-pressed]="category() === c" (click)="category.set(c)">{{ c }}</button> }
     </fieldset>
-    <fieldset><legend>AI tool</legend>
-      @for (c of tools; track c) { <button type="button" class="chip" [class.active]="tool() === c" [attr.aria-pressed]="tool() === c" (click)="tool.set(c)">{{ c }}</button> }
+    <fieldset><legend>AI tool (bisa lebih dari satu)</legend>
+      @for (c of tools; track c) { <button type="button" class="chip" [class.active]="selected().includes(c)" [attr.aria-pressed]="selected().includes(c)" (click)="toggleTool(c)">{{ c }}</button> }
     </fieldset>
     <fieldset><legend>Language</legend>
       @for (c of languages; track c) { <button type="button" class="chip" [class.active]="language() === c" [attr.aria-pressed]="language() === c" (click)="language.set(c)">{{ c }}</button> }

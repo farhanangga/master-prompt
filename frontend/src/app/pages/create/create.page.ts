@@ -26,7 +26,11 @@ export class CreatePage {
   description = signal('');
   text = signal('');
   category = signal('Image');
-  tool = signal('ChatGPT');
+  selected = signal(['ChatGPT']);
+  // minimal satu tool tetap terpilih
+  toggleTool(t: string) {
+    this.selected.update(l => !l.includes(t) ? this.tools.filter(x => x === t || l.includes(x)) : l.length > 1 ? l.filter(x => x !== t) : l);
+  }
   language = signal('English');
   image = signal('');
   busy = signal(false);
@@ -105,7 +109,7 @@ export class CreatePage {
     const author = name.charAt(0).toUpperCase() + name.slice(1);
     const saved = this.store.add({
       id, created: id, mine: true, title, description: this.description().trim(), text, author, image: this.image(),
-      category: this.category(), tool: this.tool(), language: this.language(), likes: 0, views: '0', days: 0,
+      category: this.category(), tools: this.selected(), language: this.language(), likes: 0, views: '0', days: 0,
     });
     if (saved) this.router.navigate(['/dashboard', author.toLowerCase(), id]);
     else this.error.set('Browser storage is full. Delete one of your older posts, then publish again.');

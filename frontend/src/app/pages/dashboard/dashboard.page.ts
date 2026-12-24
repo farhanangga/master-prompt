@@ -43,7 +43,7 @@ export class DashboardPage {
     return this.store.all().filter(p =>
       (f.category === 'All' || p.category === f.category) &&
       (!f.author || p.author === f.author) &&
-      (!f.tool || p.tool === f.tool) && (!f.language || p.language === f.language) &&
+      (!f.tool || p.tools.includes(f.tool)) && (!f.language || p.language === f.language) &&
       (!f.period || p.days <= +f.period) && p.likes >= +f.likes && (!mine || mine.includes(p.id)))
       .sort((a, b) => b.id - a.id);
   });

@@ -22,7 +22,7 @@ export class PromptStore {
   private read(): Prompt[] {
     try {
       const list: Prompt[] = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-      return list.map(p => ({ ...p, days: Math.floor((Date.now() - (p.created ?? 0)) / 86_400_000) }));
+      return list.map(p => ({ ...p, tools: p.tools ?? [(p as Prompt & { tool?: string }).tool ?? 'ChatGPT'], days: Math.floor((Date.now() - (p.created ?? 0)) / 86_400_000) }));
     } catch { return []; }
   }
 }
