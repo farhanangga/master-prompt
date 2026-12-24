@@ -71,3 +71,20 @@
   // Explore: kotak pencarian pindah dari hero ke topbar
   .has-topbar .hero app-search-bar { display: none; }
 }
+
+// Explore dan Profile (Posts, Saved, Liked) di mobile: 2 kartu per baris
+@media (max-width: 560px) {
+  .search-mode:not(.dash) .grid, .shell .profile .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px;
+    .overlay { gap: 4px; padding: 24px 6px 6px; }
+    .overlay .ico { width: 28px; height: 28px; }
+    .meta { gap: 5px; font-size: .72rem;
+      b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } } }
+}
+
+// Home mobile: hero lebih pendek
+@media (max-width: 860px) {
+  .shell .search-mode .hero.compact { min-height: 214px; padding: 24px 14px; margin-bottom: 20px;
+    h1 { margin-bottom: 8px; }
+    > p { margin-bottom: 0; }
+    .chips { margin-top: 16px; } }
+} 
