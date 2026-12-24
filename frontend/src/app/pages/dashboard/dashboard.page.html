@@ -38,10 +38,10 @@
     <h2>Maybe you know this</h2>
     <ul>
       @for (u of people; track u.name) {
-        <li [class.picked]="f().author === u.name">
-          <button class="person" [attr.aria-pressed]="f().author === u.name" (click)="set('author', f().author === u.name ? '' : u.name)">
+        <li>
+          <a class="person" [routerLink]="session.profileLink(u.name)">
             <i>{{ u.name[0] }}</i><span><b>{{ u.name }}</b><small>{{ u.count }} prompts, {{ u.likes }} likes</small></span>
-          </button>
+          </a>
           <button class="btn follow" [class.ghost]="session.following().includes(u.name)" [attr.aria-pressed]="session.following().includes(u.name)" (click)="session.follow(u.name)">{{ session.following().includes(u.name) ? 'Following' : 'Follow' }}</button>
         </li>
       }
@@ -57,7 +57,6 @@
   </aside>
 
   <div class="dash-results">
-  @if (f().author) { <button class="chip by" (click)="set('author', '')">Prompts by {{ f().author }} <app-icon name="close" /></button> }
   <section class="grid">
     @for (p of results().slice(0, limit()); track p.id) { <app-prompt-card appear [prompt]="p" [eager]="$index < 4" />
       @if (($index + 1) % 25 === 0 || ($last && results().length < 25)) {

@@ -1,6 +1,6 @@
 <div class="thumb">
   @if (!broken()) { <img [src]="prompt.image" alt="" [attr.loading]="eager ? 'eager' : 'lazy'" (error)="broken.set(true)"> }
-  <button class="open" (click)="open.set(true)" [attr.aria-label]="'View ' + prompt.title"></button>
+  <button class="open" (click)="view()" [attr.aria-label]="'View ' + prompt.title"></button>
   <div class="overlay">
     <span aria-live="polite">{{ copied() ? 'Copied' : prompt.title }}</span>
     <button class="ico" title="Copy prompt" aria-label="Copy prompt" (click)="act('copy')"><app-icon name="copy" /></button>
@@ -9,7 +9,7 @@
   </div>
 </div>
 <div class="meta">
-  <i>{{ prompt.author[0] }}</i><b>{{ prompt.author }}</b>
+  <a class="author" [routerLink]="session.profileLink(prompt.author, prompt.mine)"><i>{{ prompt.author[0] }}</i><b>{{ prompt.author }}</b></a>
   <span><app-icon name="heart" />{{ prompt.likes }}</span>
   <span><app-icon name="eye" />{{ prompt.views }}</span>
 </div>

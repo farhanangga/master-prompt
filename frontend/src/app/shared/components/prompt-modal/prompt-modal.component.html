@@ -15,7 +15,7 @@
     </div>
     <div class="detail">
       <div class="meta">
-        <i>{{ prompt.author[0] }}</i><b>{{ prompt.author }}</b>
+        <a class="author" [routerLink]="session.profileLink(prompt.author, prompt.mine)" (click)="leave()"><i>{{ prompt.author[0] }}</i><b>{{ prompt.author }}</b></a>
         <span><app-icon name="heart" />{{ prompt.likes }}</span>
         <span><app-icon name="eye" />{{ prompt.views }}</span>
       </div>

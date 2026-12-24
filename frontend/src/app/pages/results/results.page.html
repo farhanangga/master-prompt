@@ -2,6 +2,13 @@
   <section class="hero compact">
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
     <app-search-bar [value]="q()" />
+    @if (tab() === 'prompts') {
+      <div class="chips">
+        @for (c of categories; track c) {
+          <button type="button" class="chip glass" [class.active]="c === category()" [attr.aria-pressed]="c === category()" (click)="pick(c)">{{ c }}</button>
+        }
+      </div>
+    }
   </section>
 
   <div class="tabs">
@@ -22,7 +29,7 @@
     <ul class="people accounts">
       @for (u of accounts(); track u.name) {
         <li>
-          <a class="person" routerLink="/results" [queryParams]="{ q: u.name }">
+          <a class="person" [routerLink]="session.profileLink(u.name)">
             <i>{{ u.name[0] }}</i><span><b>{{ u.name }}</b><small>{{ u.count }} prompts, {{ u.likes }} likes</small></span>
           </a>
           <button class="btn follow" [class.ghost]="session.following().includes(u.name)" [attr.aria-pressed]="session.following().includes(u.name)" (click)="follow(u.name)">{{ session.following().includes(u.name) ? 'Following' : 'Follow' }}</button>

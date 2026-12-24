@@ -1,6 +1,5 @@
 <main class="settings">
-  <a routerLink="/settings">Back to settings</a>
-  <h1>Edit profile</h1>
+  <app-page-bar heading="Edit profile" fallback="/settings" />
   <div class="photo">
     <app-avatar class="large" />
     <label class="btn ghost">Change photo<input #file class="sr" type="file" accept="image/*" (change)="photo(file)"></label>
