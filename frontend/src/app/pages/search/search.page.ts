@@ -7,6 +7,7 @@ import { Appear } from '../../shared/directives/appear.directive';
 
 import { Infinite } from '../../shared/directives/infinite.directive';
 
+import { Icon } from '../../shared/components/icon/icon.component';
 import { Session } from '../../core/services/session.service';
 
 import { PromptStore } from '../../core/services/prompt-store.service';
@@ -14,7 +15,7 @@ import { PromptStore } from '../../core/services/prompt-store.service';
 @Component({
   selector: 'app-search',
   standalone: true,
-  imports: [Infinite, RouterLink, PromptCard, Appear, SearchBar],
+  imports: [Infinite, RouterLink, PromptCard, Appear, SearchBar, Icon],
   templateUrl: './search.page.html',
 })
 export class SearchPage {
