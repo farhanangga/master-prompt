@@ -1,12 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { Session } from '../../core/services/session.service';
 import { Avatar } from '../../shared/components/avatar/avatar.component';
+import { PageBar } from '../../shared/components/page-bar/page-bar.component';
+import { RESERVED } from '../../core/data/users';
 
 @Component({
   selector: 'app-edit-profile',
   standalone: true,
-  imports: [RouterLink, Avatar],
+  imports: [Avatar, PageBar],
   templateUrl: './edit-profile.page.html',
 })
 export class EditProfilePage {
@@ -24,6 +26,7 @@ export class EditProfilePage {
   save(e: Event) {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.target as HTMLFormElement)) as Record<string, string>;
+    if (RESERVED.includes(d['username'])) { this.error.set('This username is not available.'); return; }
     this.session.update(d);
     this.router.navigateByUrl('/profile');
   }

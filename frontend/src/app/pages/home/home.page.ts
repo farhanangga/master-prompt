@@ -7,7 +7,6 @@ import { Icon } from '../../shared/components/icon/icon.component';
 import { Typed } from '../../shared/components/typed/typed.component';
 
 import { PromptStore } from '../../core/services/prompt-store.service';
-
 @Component({
   selector: 'app-home',
   standalone: true,

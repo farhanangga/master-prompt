@@ -1,11 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Session } from '../../core/services/session.service';
+import { PageBar } from '../../shared/components/page-bar/page-bar.component';
 
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, PageBar],
   templateUrl: './settings.page.html',
 })
 export class SettingsPage {

@@ -32,7 +32,7 @@ export class DashboardPage {
     { key: 'likes', label: 'Likes', options: [{ value: '', label: 'Any number' }, { value: '50', label: '50 or more' }, { value: '100', label: '100 or more' }, { value: '150', label: '150 or more' }] },
     { key: 'show', label: 'Show', options: [{ value: '', label: 'All prompts' }, { value: 'saved', label: 'Saved by me' }, { value: 'liked', label: 'Liked by me' }] },
   ];
-  private empty = { category: 'All', tool: '', language: '', period: '', likes: '', show: '', author: '' };
+  private empty = { category: 'All', tool: '', language: '', period: '', likes: '', show: '' };
   f = signal(this.empty);
   limit = signal(20);
   panel = signal(false);
@@ -42,7 +42,6 @@ export class DashboardPage {
     const mine = f.show === 'saved' ? this.session.saved() : f.show === 'liked' ? this.session.liked() : null;
     return this.store.all().filter(p =>
       (f.category === 'All' || p.category === f.category) &&
-      (!f.author || p.author === f.author) &&
       (!f.tool || p.tools.includes(f.tool)) && (!f.language || p.language === f.language) &&
       (!f.period || p.days <= +f.period) && p.likes >= +f.likes && (!mine || mine.includes(p.id)))
       .sort((a, b) => b.id - a.id);
