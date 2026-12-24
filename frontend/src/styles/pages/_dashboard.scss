@@ -49,3 +49,7 @@
 @media (max-width: 560px) {
   .topbar-inner { .btn { width: 50px; padding: 0; span { display: none; } } }
 }
+
+@media (max-width: 860px) {
+  .topbar { margin-inline: -16px; padding-inline: 16px; }
+}
