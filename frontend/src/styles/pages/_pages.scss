@@ -6,7 +6,7 @@
 
 .empty { grid-column: 1 / -1; text-align: center; padding: 40px; }
 
-.search-mode h1, .about h1 { font: 800 clamp(2rem, 5vw, 3.5rem) $display; text-align: center; margin-bottom: 24px; }
+.search-mode h1, .about h1 { font: 800 clamp(2rem, 5vw, 3.5rem) $display; text-align: center; margin-bottom: 0px; }
 
 .count { color: #666; font-size: .85rem; margin-bottom: 14px; }
 
