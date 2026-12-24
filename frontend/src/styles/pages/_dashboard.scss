@@ -49,3 +49,25 @@
 @media (max-width: 560px) {
   .topbar-inner { .btn { width: 50px; padding: 0; span { display: none; } } }
 }
+
+// Mobile: latar topbar selebar layar, isinya tetap berjarak 16px
+@media (max-width: 860px) {
+  .topbar { margin-inline: -16px; padding-inline: 16px; }
+}
+
+// Nama aplikasi dan topbar Explore hanya tampil di mobile
+.topbar .brand, .topbar.mobile-only { display: none; }
+
+@media (max-width: 860px) {
+  .topbar.mobile-only { display: block; }
+
+  // Home: kotak pencarian diganti nama aplikasi
+  .dash .topbar-inner {
+    app-search-bar { display: none; }
+    .brand { display: flex; flex: 1; min-width: 0; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem;
+      img { width: 32px; height: 32px; object-fit: contain; } }
+  }
+
+  // Explore: kotak pencarian pindah dari hero ke topbar
+  .has-topbar .hero app-search-bar { display: none; }
+}

@@ -1,4 +1,12 @@
-<main class="search-mode">
+<main class="search-mode" [class.has-topbar]="session.loggedIn()">
+  @if (session.loggedIn()) {
+    <div class="topbar mobile-only">
+      <div class="topbar-inner">
+        <app-search-bar />
+        <a class="btn" routerLink="/create" aria-label="New prompt"><app-icon name="plus" /></a>
+      </div>
+    </div>
+  }
   <section class="hero compact">
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <h1>Search prompts</h1>
