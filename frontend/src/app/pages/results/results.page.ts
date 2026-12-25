@@ -47,6 +47,12 @@ export class ResultsPage {
       a.count++; a.likes += p.likes;
       map.set(p.author, a);
     }
+    // akun terdaftar yang belum punya postingan juga bisa dicari
+    for (const { user } of Object.values(this.session.accounts())) {
+      const name = user.username.charAt(0).toUpperCase() + user.username.slice(1);
+      const matches = `${user.username} ${user.name}`.toLowerCase().includes(q);
+      if (matches && !map.has(name) && user.username !== 'raka') map.set(name, { name, count: 0, likes: 0 });
+    }
     return [...map.values()].sort((a, b) => b.likes - a.likes);
   });
 

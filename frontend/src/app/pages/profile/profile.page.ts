@@ -5,7 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MY_FOLLOWERS, authorInfo, findAuthor } from '../../core/data/users';
 import { AuthGate } from '../../core/services/auth-gate.service';
 import { PromptStore } from '../../core/services/prompt-store.service';
-import { Session } from '../../core/services/session.service';
+import { DEMO_ID, Session } from '../../core/services/session.service';
 import { Avatar } from '../../shared/components/avatar/avatar.component';
 import { Icon } from '../../shared/components/icon/icon.component';
 import { PromptCard } from '../../shared/components/prompt-card/prompt-card.component';
@@ -32,12 +32,22 @@ export class ProfilePage {
   private username = computed(() => this.params()?.get('username')?.toLowerCase() ?? '');
   // /profile, atau /username milik sendiri saat sudah login
   own = computed(() => !this.username() || (this.session.loggedIn() && this.username() === this.session.user().username));
-  // akun sendiri dilihat tamu, atau akun orang lain
-  private mine = computed(() => this.own() || this.username() === this.session.user().username);
-  private author = computed(() => findAuthor(this.username()));
+  // akun terdaftar yang sedang dilihat (sendiri atau orang lain)
+  private id = computed(() => this.own() ? this.session.account() : this.session.findByUsername(this.username())?.[0]);
+  private author = computed(() => {
+    const id = this.id();
+    if (!id) return findAuthor(this.username());
+    const name = id === DEMO_ID ? 'Raka' : this.session.accounts()[id].user.username;
+    return name.charAt(0).toUpperCase() + name.slice(1);
+  });
 
   user = computed(() => {
-    if (this.mine()) return { ...this.session.user(), followers: MY_FOLLOWERS, following: this.session.following().length };
+    const id = this.id();
+    if (id) {
+      const a = this.session.accounts()[id];
+      const followers = Object.values(this.session.accounts()).filter(x => x.following.includes(this.author()!)).length;
+      return { ...a.user, followers: followers + (id === DEMO_ID ? MY_FOLLOWERS : 0), following: a.following.length };
+    }
     const name = this.author();
     if (!name) return null;
     const info = authorInfo(name);
@@ -45,13 +55,16 @@ export class ProfilePage {
   });
   followed = computed(() => this.session.loggedIn() && this.session.following().includes(this.author() ?? ''));
 
-  lists = computed(() => ({
-    posts: this.mine()
-      ? [...this.store.all().filter(p => p.mine), ...this.store.all().filter(p => !p.mine && p.author === 'Raka').reverse()]
-      : this.store.all().filter(p => p.author === this.author()).reverse(),
-    saved: this.store.all().filter(p => this.session.saved().includes(p.id)),
-    liked: this.store.all().filter(p => this.session.liked().includes(p.id)),
-  }));
+  lists = computed(() => {
+    const id = this.id();
+    const posts = this.store.all().filter(p => id ? this.store.ownerOf(p) === id : p.author === this.author());
+    return {
+      // postingan buatan sendiri (terbaru dulu), lalu data contoh
+      posts: [...posts.filter(p => p.created), ...posts.filter(p => !p.created).reverse()],
+      saved: this.store.all().filter(p => this.session.saved().includes(p.id)),
+      liked: this.store.all().filter(p => this.session.liked().includes(p.id)),
+    };
+  });
   // Saved dan Liked hanya untuk pemilik akun
   tabs = computed(() => this.own() ? [['posts', 'Posts'], ['saved', 'Saved'], ['liked', 'Liked']] as const : [['posts', 'Posts']] as const);
   total = computed(() => this.lists().posts.reduce((n, p) => n + p.likes, 0));

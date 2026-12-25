@@ -37,3 +37,5 @@
 .developer { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; align-items: center; text-align: left; border: 1px solid var(--line); border-radius: 16px; padding: 32px;
   > img { width: 100%; max-height: 220px; object-fit: contain; }
   h2 { font: 800 1.8rem/1.2 $display; margin-bottom: 12px; } }
+
+.auth .error { color: var(--danger); font-size: .9rem; &:empty { display: none; } }

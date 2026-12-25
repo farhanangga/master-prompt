@@ -1,0 +1,25 @@
+@use '../abstracts/variables' as *;
+
+// halaman sign up: hanya form, tanpa navbar dan footer
+.signup { width: min(400px, 100% - 32px); min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding-block: 32px;
+  form { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+  h1 { font: 800 2rem/1.15 $display; }
+  label { display: grid; gap: 6px; font-size: .85rem; font-weight: 600; }
+  input:not([type=checkbox]) { width: 100%; border: 1px solid var(--line-strong); border-radius: 10px; padding: 13px; background: var(--surface); font-size: 1rem; font-weight: 400;
+    &:focus { border-color: var(--ink); } }
+  input.code { text-align: center; font-size: 1.6rem; font-weight: 700; letter-spacing: .5em; padding-left: calc(13px + .5em); }
+  .check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  .signin { font-weight: 700; text-decoration: underline; } }
+.progress { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  i { height: 4px; border-radius: 4px; background: var(--line); &.done { background: var(--ink); } } }
+.hint { font-size: .8rem; color: var(--muted); margin-top: -6px; &:empty { display: none; } }
+.rules { list-style: none; display: grid; gap: 4px; font-size: .8rem; color: var(--muted);
+  li { display: flex; gap: 8px; } }
+.signup .good { color: #137a43; }
+.signup .bad { color: var(--danger); }
+.demo { padding: 12px 14px; border-radius: 10px; background: var(--badge-bg); color: var(--badge-text); font-size: .85rem;
+  b { font-size: 1.1rem; letter-spacing: .1em; } }
+.links { display: flex; justify-content: space-between; gap: 12px;
+  button { border: 0; background: none; font-size: .85rem; font-weight: 700; text-decoration: underline; cursor: pointer;
+    &:disabled { color: var(--muted); text-decoration: none; cursor: default; } } }

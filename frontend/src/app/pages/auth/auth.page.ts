@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { Session } from '../../core/services/session.service';
 import { Typed } from '../../shared/components/typed/typed.component';
 
@@ -10,9 +10,12 @@ import { Typed } from '../../shared/components/typed/typed.component';
   templateUrl: './auth.page.html',
 })
 export class AuthPage {
-  signup = !!inject(ActivatedRoute).snapshot.data['signup'];
-  nameBox?: HTMLInputElement;
+  error = signal('');
   private session = inject(Session);
   private router = inject(Router);
-  submit(email: string, name?: string) { this.session.login(email, name?.trim()); this.router.navigateByUrl('/dashboard'); }
+  async submit(email: string, password: string) {
+    if (await this.session.signIn(email, password)) this.router.navigateByUrl('/dashboard');
+    else this.error.set('Email or password is incorrect.');
+  }
+  demo() { this.session.signInDemo(); this.router.navigateByUrl('/dashboard'); }
 }

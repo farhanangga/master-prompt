@@ -1,5 +1,8 @@
 import { Component, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { Location } from '@angular/common';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map } from 'rxjs';
 import { NavbarComponent } from './layout/navbar/navbar.component';
 import { SidebarComponent } from './layout/sidebar/sidebar.component';
 import { SigninModal } from './shared/components/signin-modal/signin-modal.component';
@@ -15,10 +18,10 @@ import { FooterComponent } from './layout/footer/footer.component';
   imports: [RouterOutlet, NavbarComponent, FooterComponent, SidebarComponent, SigninModal],
   host: { '[class.shell]': 'session.loggedIn()' },
   template: `
-    @if (session.loggedIn()) { <app-sidebar /> } @else { <app-navbar /> }
+    @if (session.loggedIn()) { <app-sidebar /> } @else if (!bare()) { <app-navbar /> }
     <div class="content">
       <router-outlet />
-      @if (!session.loggedIn()) { <app-footer /> }
+      @if (!session.loggedIn() && !bare()) { <app-footer /> }
     </div>
     @if (gate.open()) { <app-signin-modal /> }
     @if (toast.message(); as m) {
@@ -30,6 +33,11 @@ export class AppComponent {
   session = inject(Session);
   toast = inject(Toast);
   gate = inject(AuthGate);
+  private router = inject(Router);
+  private location = inject(Location);
+  /** halaman tanpa navbar dan footer */
+  bare = toSignal(this.router.events.pipe(filter(e => e instanceof NavigationEnd), map(e => e.urlAfterRedirects.startsWith('/signup'))),
+    { initialValue: this.location.path().startsWith('/signup') });
   // diaktifkan sejak awal agar tema terpasang di semua halaman
   private theme = inject(Theme);
 }

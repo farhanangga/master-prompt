@@ -137,7 +137,7 @@ export class CreatePage {
     const name = this.session.user().username, id = Date.now();
     const author = name.charAt(0).toUpperCase() + name.slice(1);
     const saved = this.store.add({
-      id, created: id, mine: true, title, description: this.description().trim(), text, author, image: this.image(),
+      id, created: id, owner: this.session.account(), title, description: this.description().trim(), text, author, image: this.image(),
       category: this.category(), tools: this.selected(), language: this.language(), likes: 0, views: '0', days: 0,
     });
     if (saved) this.router.navigate(['/dashboard', author.toLowerCase(), id]);

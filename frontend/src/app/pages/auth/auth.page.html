@@ -4,15 +4,14 @@
     <h2 aria-label="Find, save, and share your prompt"><app-typed /></h2>
     <p>Join Master Prompt to keep your favorite prompts in one place.</p>
   </aside>
-  <form (submit)="$event.preventDefault(); submit(emailBox.value, nameBox?.value)">
+  <form (submit)="$event.preventDefault(); submit(emailBox.value, passwordBox.value)">
     <img class="auth-logo" src="icon-1.png" alt="Master Prompt logo">
-    <h1>{{ signup ? 'Create account' : 'Welcome back' }}</h1>
-    @if (signup) { <label>Name<input #n (input)="nameBox = n" placeholder="Your full name" required autocomplete="name"></label> }
+    <h1>Welcome back</h1>
     <label>Email<input #emailBox type="email" placeholder="you@example.com" required autocomplete="email"></label>
-    <label>Password<input type="password" placeholder="At least 8 characters" required minlength="8" [autocomplete]="signup ? 'new-password' : 'current-password'"></label>
-    <button class="btn big">{{ signup ? 'Sign up' : 'Sign in' }}</button>
-    <p><small>Demo mode: any email and password will sign you in.</small></p>
-    <p>{{ signup ? 'Already have an account?' : "Don't have an account?" }}
-      <a [routerLink]="signup ? '/signin' : '/signup'">{{ signup ? 'Sign in' : 'Sign up' }}</a></p>
+    <label>Password<input #passwordBox type="password" required autocomplete="current-password"></label>
+    <p class="error" role="alert">{{ error() }}</p>
+    <button class="btn big">Sign in</button>
+    <button type="button" class="btn ghost" (click)="demo()">Use demo account</button>
+    <p>Don't have an account? <a routerLink="/signup">Sign up</a></p>
   </form>
 </main>

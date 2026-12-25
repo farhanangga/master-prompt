@@ -1,0 +1,47 @@
+<main class="signup">
+  <a routerLink="/" class="logo"><img src="icon-1.png" alt="">Master Prompt</a>
+
+  <form (submit)="next($event)" novalidate>
+    <div class="progress" role="progressbar" aria-label="Sign up progress" aria-valuemin="1" aria-valuemax="4" [attr.aria-valuenow]="step() + 1">
+      @for (t of titles; track t) { <i [class.done]="$index <= step()"></i> }
+    </div>
+    <p class="muted">Step {{ step() + 1 }} of 4</p>
+    <h1>{{ titles[step()] }}</h1>
+
+    @switch (step()) {
+      @case (0) {
+        <label>Name<input name="name" autocomplete="name" maxlength="50" placeholder="Your full name" [value]="name()" (input)="name.set($any($event.target).value)"></label>
+        <label>Username<input #u name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="yourname" aria-describedby="username-state" [value]="username()" (input)="setUsername(u)"></label>
+        <p id="username-state" class="hint" aria-live="polite" [class.good]="usernameState().ok" [class.bad]="username() && !usernameState().ok">{{ usernameState().text }}</p>
+      }
+      @case (1) {
+        <label>Password<input name="password" autocomplete="new-password" [type]="show() ? 'text' : 'password'" [value]="password()" (input)="password.set($any($event.target).value)"></label>
+        <ul class="rules">
+          @for (r of rules(); track r.text) { <li [class.good]="r.ok"><span aria-hidden="true">{{ r.ok ? '✓' : '○' }}</span>{{ r.text }}<span class="sr">{{ r.ok ? ', done' : ', not yet' }}</span></li> }
+        </ul>
+        <label>Confirm password<input name="confirm" autocomplete="new-password" [type]="show() ? 'text' : 'password'" [value]="confirm()" (input)="confirm.set($any($event.target).value)"></label>
+        @if (confirm()) { <p class="hint" aria-live="polite" [class.good]="password() === confirm()" [class.bad]="password() !== confirm()">{{ password() === confirm() ? 'Passwords match' : 'Passwords do not match' }}</p> }
+        <label class="check"><input type="checkbox" [checked]="show()" (change)="show.set(!show())">Show password</label>
+      }
+      @case (2) {
+        <p class="muted">We will send a 6-digit code to confirm that this email is yours.</p>
+        <label>Email<input type="email" name="email" autocomplete="email" placeholder="you@example.com" [value]="email()" (input)="email.set($any($event.target).value); error.set('')"></label>
+      }
+      @case (3) {
+        <p class="muted">Enter the code for <b>{{ email().trim() }}</b>. It expires in 10 minutes.</p>
+        <p class="demo">Demo mode, no email is sent. Your code is <b>{{ mail.demoCode() }}</b></p>
+        <label>Verification code<input #c class="code" name="code" inputmode="numeric" autocomplete="one-time-code" [value]="code()" (input)="setCode(c)"></label>
+        <p class="links">
+          <button type="button" [disabled]="mail.wait() > 0" (click)="resend()">{{ mail.wait() > 0 ? 'Resend code in ' + mail.wait() + 's' : 'Resend code' }}</button>
+          <button type="button" (click)="back()">Change email</button>
+        </p>
+      }
+    }
+
+    <p class="hint bad" role="alert">{{ error() }}</p>
+    <button class="btn big" [disabled]="!canContinue() || busy()">{{ step() === 2 ? 'Send code' : step() === 3 ? (busy() ? 'Creating account…' : 'Verify and create account') : 'Continue' }}</button>
+    @if (step() > 0 && step() < 3) { <button type="button" class="btn ghost" (click)="back()">Back</button> }
+  </form>
+
+  <p>Already have an account? <a class="signin" routerLink="/signin">Sign in</a></p>
+</main>

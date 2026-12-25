@@ -1,54 +1,110 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
+import { RESERVED, User } from '../data/users';
+import { hashPassword, randomSalt } from './password';
 
-export interface User { name: string; username: string; bio: string; location: string; website: string; joined: string; photo: string; }
+export type { User };
 
-// Data demo: ganti dengan API saat backend sudah ada
+// akun contoh yang memiliki data demo (postingan Raka)
+export const DEMO_ID = 'demo';
 const DEMO: User = {
   name: 'Raka Pratama', username: 'raka', bio: 'I write prompts for images and code, and share the ones that work.',
   location: 'Bandung, Indonesia', website: 'kawangroup.example', joined: 'March 2026', photo: '',
 };
-const KEY = 'mp-session';
 
+export interface Account { user: User; saved: number[]; liked: number[]; following: string[]; salt?: string; hash?: string; }
+
+const SESSION = 'mp-session';
+const ACCOUNTS = 'mp-accounts';
+const demoAccount = (): Account => ({ user: DEMO, saved: [2, 7, 13], liked: [1, 4, 8, 10], following: [] });
+
+// Data demo di browser; ganti dengan API saat backend sudah ada
 @Injectable({ providedIn: 'root' })
 export class Session {
   loggedIn = signal(false);
-  user = signal(DEMO);
-  /** penanda akun (email), dipakai untuk pengaturan per akun */
-  account = signal('demo');
-  saved = signal<number[]>([2, 7, 13]);
-  liked = signal<number[]>([1, 4, 8, 10]);
+  /** penanda akun yang sedang dipakai: 'demo' atau email */
+  account = signal(DEMO_ID);
+  accounts = signal<Record<string, Account>>({ [DEMO_ID]: demoAccount() });
 
-  following = signal<string[]>([]);
+  private current = computed(() => this.accounts()[this.account()] ?? this.accounts()[DEMO_ID]);
+  user = computed(() => this.current().user);
+  saved = computed(() => this.current().saved);
+  liked = computed(() => this.current().liked);
+  following = computed(() => this.current().following);
 
   constructor() {
     try {
-      const s = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-      if (s) { this.loggedIn.set(s.loggedIn); this.user.set(s.user); this.saved.set(s.saved); this.liked.set(s.liked); this.following.set(s.following ?? []); this.account.set(s.account ?? 'demo'); }
+      const stored: Record<string, Account> = JSON.parse(localStorage.getItem(ACCOUNTS) ?? '{}');
+      const s = JSON.parse(localStorage.getItem(SESSION) ?? 'null');
+      // versi lama menyimpan profil di dalam sesi: pindahkan ke akun demo
+      if (s?.user && !stored[DEMO_ID]) stored[DEMO_ID] = { user: s.user, saved: s.saved ?? [], liked: s.liked ?? [], following: s.following ?? [] };
+      this.accounts.set({ [DEMO_ID]: demoAccount(), ...stored });
+      if (s) {
+        this.account.set(this.accounts()[s.account] ? s.account : DEMO_ID);
+        this.loggedIn.set(s.loggedIn);
+        this.persistSession();
+        if (s.user) this.save(DEMO_ID, this.accounts()[DEMO_ID]);
+      }
     } catch { /* SSR atau storage diblokir */ }
   }
-  private persist() {
-    try {
-      localStorage.setItem(KEY, JSON.stringify({ loggedIn: this.loggedIn(), user: this.user(), saved: this.saved(), liked: this.liked(), following: this.following(), account: this.account() }));
-    } catch { /* abaikan */ }
+
+  emailTaken(email: string) { return !!this.accounts()[email.trim().toLowerCase()]; }
+  usernameTaken(username: string, except?: string) {
+    if (RESERVED.includes(username) || (username === 'raka' && except !== DEMO_ID)) return true;
+    return Object.entries(this.accounts()).some(([id, a]) => id !== except && a.user.username === username);
   }
-  profileLink(author: string, mine?: boolean) {
-    const own = mine || author === 'Raka' || author === this.user().username;
-    return ['/', own ? this.user().username : author.toLowerCase()];
+  findByUsername(username: string) {
+    return Object.entries(this.accounts()).find(([, a]) => a.user.username === username);
   }
-  login(email: string, name?: string) {
-    this.account.set(email.trim().toLowerCase() || 'demo');
-    if (name) this.update({ name });
-    this.loggedIn.set(true);
-    this.persist();
+
+  /** membuat akun lalu langsung masuk; false kalau penyimpanan browser gagal */
+  async register(d: { email: string; password: string; name: string; username: string }) {
+    const id = d.email.trim().toLowerCase();
+    if (this.emailTaken(id) || this.usernameTaken(d.username)) return false;
+    const salt = randomSalt();
+    const joined = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    const account: Account = {
+      user: { name: d.name, username: d.username, bio: '', location: '', website: '', joined, photo: '' },
+      saved: [], liked: [], following: [], salt, hash: await hashPassword(d.password, salt),
+    };
+    if (!this.save(id, account)) return false;
+    this.start(id);
+    return true;
   }
-  logout() { this.loggedIn.set(false); this.persist(); }
-  update(data: Partial<User>) { this.user.update(u => ({ ...u, ...data })); this.persist(); }
+  async signIn(email: string, password: string) {
+    const id = email.trim().toLowerCase();
+    const a = this.accounts()[id];
+    if (!a?.salt || a.hash !== await hashPassword(password, a.salt)) return false;
+    this.start(id);
+    return true;
+  }
+  signInDemo() { this.start(DEMO_ID); }
+  logout() { this.loggedIn.set(false); this.persistSession(); }
+
+  profileLink(author: string) {
+    // postingan contoh milik akun demo, walaupun usernamenya sudah diganti
+    return ['/', author === 'Raka' ? this.accounts()[DEMO_ID].user.username : author.toLowerCase()];
+  }
+  update(data: Partial<User>) { this.change(a => ({ ...a, user: { ...a.user, ...data } })); }
   follow(name: string) {
-    this.following.update(a => a.includes(name) ? a.filter(x => x !== name) : [...a, name]);
-    this.persist();
+    this.change(a => ({ ...a, following: a.following.includes(name) ? a.following.filter(x => x !== name) : [...a.following, name] }));
   }
   toggle(list: 'saved' | 'liked', id: number) {
-    this[list].update(a => a.includes(id) ? a.filter(x => x !== id) : [...a, id]);
-    this.persist();
+    this.change(a => ({ ...a, [list]: a[list].includes(id) ? a[list].filter(x => x !== id) : [...a[list], id] }));
+  }
+
+  private start(id: string) { this.account.set(id); this.loggedIn.set(true); this.persistSession(); }
+  private change(fn: (a: Account) => Account) { this.save(this.account(), fn(this.current())); }
+  private save(id: string, account: Account) {
+    let stored = this.accounts();
+    // baca ulang agar akun yang dibuat di tab lain tidak tertimpa
+    try { stored = { ...stored, ...JSON.parse(localStorage.getItem(ACCOUNTS) ?? '{}') }; } catch { /* abaikan */ }
+    const next = { ...stored, [id]: account };
+    let ok = true;
+    try { localStorage.setItem(ACCOUNTS, JSON.stringify(next)); } catch { ok = false; }
+    this.accounts.set(next);
+    return ok;
+  }
+  private persistSession() {
+    try { localStorage.setItem(SESSION, JSON.stringify({ loggedIn: this.loggedIn(), account: this.account() })); } catch { /* abaikan */ }
   }
 }

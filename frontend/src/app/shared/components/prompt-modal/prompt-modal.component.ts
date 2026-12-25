@@ -28,7 +28,7 @@ export class PromptModal implements OnInit, AfterViewInit, OnDestroy {
   }
   // kalau sudah berada di profil itu, cukup tutup modal
   leave() {
-    const target = this.session.profileLink(this.prompt.author, this.prompt.mine)[1];
+    const target = this.session.profileLink(this.prompt.author)[1];
     if (this.back === '/' + target || (this.back === '/profile' && target === this.session.user().username)) this.dlg.nativeElement.close();
   }
   share() {

@@ -2,7 +2,7 @@
   @if (user(); as u) {
     <div class="cover hero"><div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div></div>
     <section class="bio">
-      <app-avatar class="large" [name]="own() || u.username === session.user().username ? '' : u.name" />
+      <app-avatar class="large" [name]="own() ? '' : u.name" />
       <h1>{{ u.name }}</h1>
       <p class="muted">&#64;{{ u.username }}</p>
       <p>{{ u.bio }}</p>

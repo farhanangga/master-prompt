@@ -1,6 +1,8 @@
 import { AUTHORS, PROMPTS } from './prompt.data';
 
 // Data demo: ganti dengan API saat backend sudah ada
+export interface User { name: string; username: string; bio: string; location: string; website: string; joined: string; photo: string; }
+
 // username yang bentrok dengan nama halaman tidak boleh dipakai
 export const RESERVED = ['dashboard', 'create', 'edit', 'profile', 'settings', 'search', 'results', 'about', 'signin', 'signup', ...AUTHORS.slice(1).map(a => a.toLowerCase())];
 export const MY_FOLLOWERS = 128;

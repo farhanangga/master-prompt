@@ -1,21 +1,30 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { PROMPTS } from '../data/prompt.data';
 import { Prompt } from '../models/prompt.model';
+import { DEMO_ID, Session } from './session.service';
 
 const KEY = 'mp-posts';
 
 // Postingan user disimpan di browser; ganti dengan API saat backend sudah ada
 @Injectable({ providedIn: 'root' })
 export class PromptStore {
+  private session = inject(Session);
   private own = signal<Prompt[]>(this.read());
   // perubahan pada data contoh (edit, arsip, hapus)
   private changes = signal<Record<number, Partial<Prompt>>>(this.readChanges());
-  everything = computed(() => [...this.own(), ...PROMPTS.map(p => ({ ...p, ...this.changes()[p.id] }))].filter(p => !p.deleted));
+  everything = computed(() => [...this.own().map(p => this.withAuthor(p)), ...PROMPTS.map(p => ({ ...p, ...this.changes()[p.id] }))].filter(p => !p.deleted));
   /** yang tampil ke publik: tanpa arsip */
   all = computed(() => this.everything().filter(p => !p.archived));
   archived = computed(() => this.everything().filter(p => p.archived && this.isMine(p)));
 
-  isMine(p: Prompt) { return !!p.mine || p.author === 'Raka'; }
+  /** akun pemilik postingan; data lama dan contoh milik Raka masuk akun demo */
+  ownerOf(p: Prompt) { return p.owner ?? (p.mine || p.author === 'Raka' ? DEMO_ID : undefined); }
+  isMine(p: Prompt) { return this.ownerOf(p) === this.session.account(); }
+  // nama penulis mengikuti username akun saat ini
+  private withAuthor(p: Prompt) {
+    const name = this.session.accounts()[this.ownerOf(p) ?? '']?.user.username;
+    return name ? { ...p, author: name.charAt(0).toUpperCase() + name.slice(1) } : p;
+  }
   /** false kalau penyimpanan browser penuh atau diblokir */
   add(p: Prompt) { return this.write([p, ...this.own()]); }
   update(id: number, patch: Partial<Prompt>) {
