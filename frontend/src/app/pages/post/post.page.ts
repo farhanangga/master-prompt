@@ -32,6 +32,6 @@ export class PostPage {
   private router = inject(Router);
   private params = toSignal(inject(ActivatedRoute).paramMap);
   open = signal(true);
-  post = () => this.store.all().find(p => postPath(p) === `/dashboard/${this.params()?.get('author')}/${this.params()?.get('id')}`);
+  post = () => this.store.everything().find(p => (!p.archived || (this.session.loggedIn() && this.store.isMine(p))) && postPath(p) === `/dashboard/${this.params()?.get('author')}/${this.params()?.get('id')}`);
   close() { this.open.set(false); this.router.navigateByUrl(this.session.loggedIn() ? '/dashboard' : '/'); }
 }

@@ -1,9 +1,12 @@
 <dialog #dlg class="modal" (close)="closed.emit()" (click)="$event.target === dlg && dlg.close()">
   <div class="modal-top">
     <span class="brand"><img src="icon-1.png" alt="">Master Prompt</span>
+    @if (view() !== 'guest') {
+      <button type="button" class="ico dots" aria-label="Post options" aria-haspopup="dialog" (click)="options()"><app-icon name="more" /></button>
+    }
     <button class="ico close" aria-label="Close" (click)="dlg.close()"><app-icon name="close" /></button>
   </div>
-  <div class="modal-body">
+  <div class="modal-body" [class.logged]="view() !== 'guest'">
     <div class="media">
       @if (!broken()) { <img [src]="prompt.image" [alt]="prompt.title" (error)="broken.set(true)"> }
       <div class="overlay">
@@ -20,17 +23,19 @@
         <span><app-icon name="eye" />{{ prompt.views }}</span>
       </div>
       <h2>{{ prompt.title }}</h2>
+      @if (prompt.archived) { <span class="badge">Archived, only you can see this</span> }
       @if (prompt.description; as d) {
         <p class="desc">{{ fullDesc() ? d : cut(d, 160) }}</p>
         @if (cut(d, 160) !== d) { <button type="button" class="expand" [attr.aria-expanded]="fullDesc()" (click)="fullDesc.set(!fullDesc())">{{ fullDesc() ? 'Lebih sedikit' : 'Selengkapnya' }}</button> }
       } @else { <p>A ready-to-use {{ prompt.category.toLowerCase() }} prompt. Replace the parts in square brackets to fit your needs.</p> }
       <pre>{{ fullText() ? prompt.text : cut(prompt.text, 300) }}</pre>
       @if (cut(prompt.text, 300) !== prompt.text) { <button type="button" class="expand" [attr.aria-expanded]="fullText()" (click)="fullText.set(!fullText())">{{ fullText() ? 'Lebih sedikit' : 'Selengkapnya' }}</button> }
-      <div class="actions">
-        @if (!broken()) { <a class="btn ghost" [href]="prompt.image" download><app-icon name="download" />Download</a> }
-        <button class="btn ghost" (click)="share()"><app-icon name="share" />Share</button>
-        @if (prompt.mine && session.loggedIn()) { <button class="btn ghost" (click)="remove()">{{ confirming() ? 'Confirm delete' : 'Delete' }}</button> }
-      </div>
+      @if (view() === 'guest') {
+        <div class="actions">
+          @if (!broken()) { <a class="btn ghost" [href]="prompt.image" [download]="fileName()"><app-icon name="download" />Download</a> }
+          <button type="button" class="btn ghost" (click)="share()"><app-icon name="share" />Share</button>
+        </div>
+      }
       <h4>Try it in</h4>
       <div class="actions">
         @for (t of prompt.tools; track t) {
@@ -46,5 +51,26 @@
         <button class="btn">Send</button>
       </form>
     </div>
+  </div>
+</dialog>
+
+<dialog #opts class="sheet" aria-label="Post options" (click)="$event.target === opts && opts.close()">
+  <div class="sheet-body">
+    @if (confirming()) {
+      <p class="ask"><b>Delete this post?</b><span>This cannot be undone. Archive it if you only want to hide it.</span></p>
+      <button type="button" class="danger" (click)="remove()"><app-icon name="trash" />Delete permanently</button>
+      @if (!prompt.archived) { <button type="button" (click)="setArchived(true)"><app-icon name="archive" />Archive instead</button> }
+      <button type="button" class="cancel" (click)="confirming.set(false)">Back</button>
+    } @else {
+      @if (!broken()) { <a [href]="prompt.image" [download]="fileName()" (click)="opts.close()"><app-icon name="download" />Download image</a> }
+      <button type="button" (click)="share()"><app-icon name="share" />Share post</button>
+      @if (view() === 'own') {
+        <a [routerLink]="['/edit', prompt.id]"><app-icon name="edit" />Edit post</a>
+        <button type="button" (click)="setArchived(!prompt.archived)"><app-icon name="archive" />{{ prompt.archived ? 'Restore from archive' : 'Archive post' }}</button>
+        <button type="button" class="danger" (click)="confirming.set(true)"><app-icon name="trash" />Delete post</button>
+      }
+      <button type="button" class="cancel" (click)="opts.close()">Cancel</button>
+    }
+    <small aria-live="polite">{{ note() }}</small>
   </div>
 </dialog>

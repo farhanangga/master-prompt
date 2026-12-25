@@ -4,6 +4,7 @@ import { NavbarComponent } from './layout/navbar/navbar.component';
 import { SidebarComponent } from './layout/sidebar/sidebar.component';
 import { SigninModal } from './shared/components/signin-modal/signin-modal.component';
 import { AuthGate } from './core/services/auth-gate.service';
+import { Toast } from './core/services/toast.service';
 import { Session } from './core/services/session.service';
 import { FooterComponent } from './layout/footer/footer.component';
 
@@ -19,9 +20,13 @@ import { FooterComponent } from './layout/footer/footer.component';
       @if (!session.loggedIn()) { <app-footer /> }
     </div>
     @if (gate.open()) { <app-signin-modal /> }
+    @if (toast.message(); as m) {
+      <div class="toast" role="status"><span>{{ m }}</span>@if (toast.undo()) { <button type="button" (click)="toast.revert()">Undo</button> }</div>
+    }
   `,
 })
 export class AppComponent { 
   session = inject(Session);
+  toast = inject(Toast);
   gate = inject(AuthGate);
 }

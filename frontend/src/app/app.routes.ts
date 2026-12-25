@@ -12,6 +12,7 @@ import { SettingsPage } from './pages/settings/settings.page';
 import { EditProfilePage } from './pages/settings/edit-profile.page';
 
 import { CreatePage } from './pages/create/create.page';
+import { ArchivePage } from './pages/settings/archive.page';
 import { PostPage } from './pages/post/post.page';
 
 export const routes: Routes = [
@@ -19,6 +20,8 @@ export const routes: Routes = [
   { path: 'dashboard', component: DashboardPage, canActivate: [authGuard] },
   { path: 'dashboard/:author/:id', component: PostPage },
   { path: 'create', component: CreatePage, canActivate: [authGuard] },
+  { path: 'edit/:id', component: CreatePage, canActivate: [authGuard] },
+  { path: 'settings/archive', component: ArchivePage, canActivate: [authGuard] },
   { path: 'profile', component: ProfilePage, canActivate: [authGuard] },
   { path: 'settings', component: SettingsPage, canActivate: [authGuard] },
   { path: 'settings/profile', component: EditProfilePage, canActivate: [authGuard] },

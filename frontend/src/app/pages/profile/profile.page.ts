@@ -2,7 +2,6 @@ import { Location, ViewportScroller } from '@angular/common';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { PROMPTS } from '../../core/data/prompt.data';
 import { MY_FOLLOWERS, authorInfo, findAuthor } from '../../core/data/users';
 import { AuthGate } from '../../core/services/auth-gate.service';
 import { PromptStore } from '../../core/services/prompt-store.service';
@@ -48,8 +47,8 @@ export class ProfilePage {
 
   lists = computed(() => ({
     posts: this.mine()
-      ? [...this.store.all().filter(p => p.mine), ...PROMPTS.filter(p => p.author === 'Raka').reverse()]
-      : PROMPTS.filter(p => p.author === this.author()).reverse(),
+      ? [...this.store.all().filter(p => p.mine), ...this.store.all().filter(p => !p.mine && p.author === 'Raka').reverse()]
+      : this.store.all().filter(p => p.author === this.author()).reverse(),
     saved: this.store.all().filter(p => this.session.saved().includes(p.id)),
     liked: this.store.all().filter(p => this.session.liked().includes(p.id)),
   }));

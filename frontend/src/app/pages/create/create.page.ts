@@ -1,5 +1,7 @@
 import { Component, HostListener, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { postPath } from '../../core/data/share';
+import { Toast } from '../../core/services/toast.service';
 import { CATEGORIES } from '../../core/data/prompt.data';
 import { PromptStore } from '../../core/services/prompt-store.service';
 import { Session } from '../../core/services/session.service';
@@ -36,6 +38,25 @@ export class CreatePage {
   busy = signal(false);
   dragging = signal(false);
   error = signal('');
+  private toast = inject(Toast);
+  // /edit/:id memakai form yang sama
+  private id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+  editing = this.id ? this.store.everything().find(p => p.id === this.id && this.store.isMine(p)) : undefined;
+
+  constructor() {
+    const p = this.editing;
+    if (this.id && !p) this.router.navigateByUrl('/profile', { replaceUrl: true });
+    if (!p) return;
+    this.title.set(p.title); this.description.set(p.description ?? ''); this.text.set(p.text);
+    this.category.set(p.category); this.selected.set(p.tools); this.language.set(p.language); this.image.set(p.image);
+  }
+  changed() {
+    const p = this.editing!;
+    return this.title() !== p.title || this.description() !== (p.description ?? '') || this.text() !== p.text || this.category() !== p.category
+      || this.selected().join() !== p.tools.join() || this.language() !== p.language || this.image() !== p.image;
+  }
+  cancel() { this.router.navigateByUrl(this.editing?.archived ? '/settings/archive' : '/profile'); }
+
   private depth = 0; // dragenter/leave juga terpicu oleh elemen anak
   private job = 0;   // hanya gambar terakhir yang dipakai
 
@@ -103,6 +124,14 @@ export class CreatePage {
     const missing = [!this.image() && 'an image', !title && 'a title', !text && 'the prompt'].filter(Boolean);
     if (this.busy() || missing.length) {
       this.error.set(this.busy() ? 'The image is still processing.' : `Add ${missing.join(', ')} to publish.`);
+      return;
+    }
+    const fields = { title, description: this.description().trim(), text, image: this.image(), category: this.category(), tools: this.selected(), language: this.language() };
+    if (this.editing) {
+      if (!this.store.update(this.editing.id, fields)) { this.error.set('Browser storage is full. Delete an older post, then save again.'); return; }
+      this.toast.show('Changes saved');
+      if (this.editing.archived) this.router.navigateByUrl('/settings/archive');
+      else this.router.navigateByUrl(postPath(this.editing));
       return;
     }
     const name = this.session.user().username, id = Date.now();

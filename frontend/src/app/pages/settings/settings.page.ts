@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Session } from '../../core/services/session.service';
+import { PromptStore } from '../../core/services/prompt-store.service';
 import { PageBar } from '../../shared/components/page-bar/page-bar.component';
 
 @Component({
@@ -11,6 +12,7 @@ import { PageBar } from '../../shared/components/page-bar/page-bar.component';
 })
 export class SettingsPage {
   version = '1.0.0';
+  store = inject(PromptStore);
   private session = inject(Session);
   private router = inject(Router);
   logout() { this.session.logout(); this.router.navigateByUrl('/'); }

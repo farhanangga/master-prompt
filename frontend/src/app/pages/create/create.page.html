@@ -1,6 +1,6 @@
 <main class="create">
   <header>
-    <h1>New prompt</h1>
+    <h1>{{ editing ? 'Edit post' : 'New prompt' }}</h1>
     <p class="muted">Drop the result image anywhere on this page, or paste it.</p>
   </header>
 
@@ -38,7 +38,10 @@
       @for (c of languages; track c) { <button type="button" class="chip" [class.active]="language() === c" [attr.aria-pressed]="language() === c" (click)="language.set(c)">{{ c }}</button> }
     </fieldset>
     <p class="error" role="alert">{{ error() }}</p>
-    <button class="btn big" [disabled]="busy()">Publish prompt</button>
+    <div class="form-actions">
+      <button class="btn big" [disabled]="busy() || (editing && !changed())">{{ editing ? 'Save changes' : 'Publish prompt' }}</button>
+      @if (editing) { <button type="button" class="btn big ghost" (click)="cancel()">Cancel</button> }
+    </div>
   </form>
 
   @if (dragging()) { <div class="veil" aria-hidden="true"><b>Drop to add your image</b></div> }

@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Prompt } from '../../../core/data/prompt.data';
 import { Session } from '../../../core/services/session.service';
 import { Icon } from '../icon/icon.component';
+import { Toast } from '../../../core/services/toast.service';
 
 import { PromptStore } from '../../../core/services/prompt-store.service';
 
@@ -66,11 +67,31 @@ export class PromptModal implements OnInit, AfterViewInit, OnDestroy {
     else this.session.toggle(kind, this.prompt.id);
   }
   private store = inject(PromptStore);
+  private toast = inject(Toast);
+  @ViewChild('opts') opts!: ElementRef<HTMLDialogElement>;
   confirming = signal(false);
-  // klik pertama minta konfirmasi, klik kedua menghapus
+  // tiga tampilan: tamu, postingan orang lain, postingan sendiri
+  view(): 'guest' | 'other' | 'own' {
+    if (!this.session.loggedIn()) return 'guest';
+    return this.store.isMine(this.prompt) ? 'own' : 'other';
+  }
+  fileName() { return this.prompt.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'prompt'; }
+  options() { this.confirming.set(false); this.note.set(''); this.opts.nativeElement.showModal(); }
+  setArchived(archived: boolean) {
+    const id = this.prompt.id;
+    if (!this.store.update(id, { archived })) { this.note.set('Browser storage is full.'); return; }
+    this.toast.show(archived ? 'Post archived' : 'Post restored to your profile', () => this.store.update(id, { archived: !archived }));
+    this.done();
+  }
   remove() {
-    if (!this.confirming()) { this.confirming.set(true); return; }
-    if (this.store.remove(this.prompt.id)) this.router.navigateByUrl('/profile');
+    if (!this.store.remove(this.prompt.id)) { this.note.set('Browser storage is full.'); return; }
+    this.toast.show('Post deleted');
+    this.done();
+  }
+  private done() {
+    this.opts.nativeElement.close();
+    if (this.back.startsWith('/dashboard/')) this.router.navigateByUrl('/profile');
+    else this.dlg.nativeElement.close();
   }
   forGemini() {
     navigator.clipboard?.writeText(this.prompt.text)

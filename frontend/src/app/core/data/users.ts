@@ -2,7 +2,7 @@ import { AUTHORS, PROMPTS } from './prompt.data';
 
 // Data demo: ganti dengan API saat backend sudah ada
 // username yang bentrok dengan nama halaman tidak boleh dipakai
-export const RESERVED = ['dashboard', 'create', 'profile', 'settings', 'search', 'results', 'about', 'signin', 'signup', ...AUTHORS.slice(1).map(a => a.toLowerCase())];
+export const RESERVED = ['dashboard', 'create', 'edit', 'profile', 'settings', 'search', 'results', 'about', 'signin', 'signup', ...AUTHORS.slice(1).map(a => a.toLowerCase())];
 export const MY_FOLLOWERS = 128;
 
 export const findAuthor = (username: string) => AUTHORS.slice(1).find(a => a.toLowerCase() === username.toLowerCase());
