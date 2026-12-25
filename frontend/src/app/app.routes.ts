@@ -16,6 +16,8 @@ import { EditProfilePage } from './pages/settings/edit-profile.page';
 import { CreatePage } from './pages/create/create.page';
 import { ArchivePage } from './pages/settings/archive.page';
 import { PostPage } from './pages/post/post.page';
+import { EmailPage } from './pages/settings/email.page';
+import { ChangeEmailPage } from './pages/settings/change-email.page';
 import { AppearancePage } from './pages/settings/appearance.page';
 
 export const routes: Routes = [
@@ -28,6 +30,8 @@ export const routes: Routes = [
   { path: 'profile', component: ProfilePage, canActivate: [authGuard] },
   { path: 'settings', component: SettingsPage, canActivate: [authGuard] },
   { path: 'settings/profile', component: EditProfilePage, canActivate: [authGuard] },
+  { path: 'settings/email', component: EmailPage, canActivate: [authGuard] },
+  { path: 'settings/email/change', component: ChangeEmailPage, canActivate: [authGuard] },
   { path: 'settings/appearance', component: AppearancePage, canActivate: [authGuard] },
   { path: 'search', component: SearchPage },
   { path: 'results', component: ResultsPage },

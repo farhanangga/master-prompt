@@ -15,7 +15,7 @@ export class SettingsPage {
   version = '1.0.0';
   store = inject(PromptStore);
   theme = inject(Theme);
-  private session = inject(Session);
+  session = inject(Session);
   private router = inject(Router);
   logout() { this.session.logout(); this.router.navigateByUrl('/'); }
 }

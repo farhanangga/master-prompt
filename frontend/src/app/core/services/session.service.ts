@@ -11,7 +11,7 @@ const DEMO: User = {
   location: 'Bandung, Indonesia', website: 'kawangroup.example', joined: 'March 2026', photo: '',
 };
 
-export interface Account { user: User; saved: number[]; liked: number[]; following: string[]; salt?: string; hash?: string; }
+export interface Account { user: User; saved: number[]; liked: number[]; following: string[]; email?: string; salt?: string; hash?: string; }
 
 const SESSION = 'mp-session';
 const ACCOUNTS = 'mp-accounts';
@@ -21,7 +21,7 @@ const demoAccount = (): Account => ({ user: DEMO, saved: [2, 7, 13], liked: [1, 
 @Injectable({ providedIn: 'root' })
 export class Session {
   loggedIn = signal(false);
-  /** penanda akun yang sedang dipakai: 'demo' atau email */
+  /** ID tetap akun yang sedang dipakai; tidak berubah walaupun email diganti */
   account = signal(DEMO_ID);
   accounts = signal<Record<string, Account>>({ [DEMO_ID]: demoAccount() });
 
@@ -30,6 +30,8 @@ export class Session {
   saved = computed(() => this.current().saved);
   liked = computed(() => this.current().liked);
   following = computed(() => this.current().following);
+  /** kosong untuk akun demo */
+  email = computed(() => this.emailOf(this.account()));
 
   constructor() {
     try {
@@ -47,7 +49,22 @@ export class Session {
     } catch { /* SSR atau storage diblokir */ }
   }
 
-  emailTaken(email: string) { return !!this.accounts()[email.trim().toLowerCase()]; }
+  // akun lama memakai email sebagai ID, jadi belum punya field email
+  private emailOf(id: string) { return id === DEMO_ID ? '' : this.accounts()[id]?.email ?? id; }
+  idByEmail(email: string) {
+    const e = email.trim().toLowerCase();
+    return e ? Object.keys(this.accounts()).find(id => this.emailOf(id) === e) : undefined;
+  }
+  emailTaken(email: string) { return !!this.idByEmail(email); }
+  async checkPassword(password: string) {
+    const a = this.accounts()[this.account()];
+    return !!a?.salt && a.hash === await hashPassword(password, a.salt);
+  }
+  /** panggil hanya setelah email baru terverifikasi */
+  changeEmail(email: string) {
+    if (this.account() === DEMO_ID || this.emailTaken(email)) return false;
+    return this.save(this.account(), { ...this.current(), email: email.trim().toLowerCase() });
+  }
   usernameTaken(username: string, except?: string) {
     if (RESERVED.includes(username) || (username === 'raka' && except !== DEMO_ID)) return true;
     return Object.entries(this.accounts()).some(([id, a]) => id !== except && a.user.username === username);
@@ -58,20 +75,21 @@ export class Session {
 
   /** membuat akun lalu langsung masuk; false kalau penyimpanan browser gagal */
   async register(d: { email: string; password: string; name: string; username: string }) {
-    const id = d.email.trim().toLowerCase();
-    if (this.emailTaken(id) || this.usernameTaken(d.username)) return false;
+    const email = d.email.trim().toLowerCase();
+    const id = randomSalt();
+    if (this.emailTaken(email) || this.usernameTaken(d.username)) return false;
     const salt = randomSalt();
     const joined = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
     const account: Account = {
       user: { name: d.name, username: d.username, bio: '', location: '', website: '', joined, photo: '' },
-      saved: [], liked: [], following: [], salt, hash: await hashPassword(d.password, salt),
+      saved: [], liked: [], following: [], email, salt, hash: await hashPassword(d.password, salt),
     };
     if (!this.save(id, account)) return false;
     this.start(id);
     return true;
   }
   async signIn(email: string, password: string) {
-    const id = email.trim().toLowerCase();
+    const id = this.idByEmail(email) ?? '';
     const a = this.accounts()[id];
     if (!a?.salt || a.hash !== await hashPassword(password, a.salt)) return false;
     this.start(id);
@@ -79,7 +97,7 @@ export class Session {
   }
   /** ganti password akun terdaftar lalu langsung masuk; panggil hanya setelah email terverifikasi */
   async resetPassword(email: string, password: string) {
-    const id = email.trim().toLowerCase();
+    const id = this.idByEmail(email) ?? '';
     const a = this.accounts()[id];
     if (!a) return false;
     const salt = randomSalt();

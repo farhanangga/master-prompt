@@ -26,7 +26,7 @@ export class ForgotPage {
   error = signal('');
 
   private address = computed(() => this.email().trim().toLowerCase());
-  rules = computed(() => passwordRules(this.password(), this.session.accounts()[this.address()]?.user.username ?? ''));
+  rules = computed(() => passwordRules(this.password(), this.session.accounts()[this.session.idByEmail(this.address()) ?? '']?.user.username ?? ''));
   canContinue = computed(() => [
     /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(this.address()),
     this.code().length === 6,

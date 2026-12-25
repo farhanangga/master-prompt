@@ -22,7 +22,7 @@ import { PageBar } from '../../shared/components/page-bar/page-bar.component';
           </label>
         }
       </fieldset>
-      <p class="muted">Saved for {{ session.account() === 'demo' ? 'this account' : session.account() }} on this browser. Pages shown before you sign in always stay light.</p>
+      <p class="muted">Saved for {{ session.email() || 'this account' }} on this browser. Pages shown before you sign in always stay light.</p>
     </main>
   `,
 })
