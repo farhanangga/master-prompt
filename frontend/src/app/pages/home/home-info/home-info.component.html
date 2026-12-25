@@ -1,0 +1,48 @@
+<section class="fill">
+  <h2>Fill the blanks, get your prompt.</h2>
+  <p class="sentence">
+    Build a 30-day content calendar for
+    <input #a size="14" maxlength="40" aria-label="Your product" placeholder="your product" (input)="product.set(a.value)">
+    targeting
+    <input #b size="14" maxlength="40" aria-label="Your audience" placeholder="your audience" (input)="audience.set(b.value)">.
+  </p>
+  <p class="hint" aria-live="polite">
+    @if (product() && audience()) { That is a finished prompt. Open any other one, swap the [brackets], and run it in ChatGPT, Claude or Gemini. }
+    @else { Type in both blanks. Every [bracket] in a prompt works like this. }
+  </p>
+</section>
+
+<section class="strips" aria-label="Prompt categories">
+  @for (c of categories(); track c.name) {
+    <article [class.open]="open() === c.name" [attr.data-cat]="c.name">
+      <button type="button" [attr.aria-expanded]="open() === c.name" (click)="open.set(c.name)">{{ c.name }}</button>
+      @if (open() === c.name) {
+        <div>
+          <p class="sample">@for (t of c.parts; track $index) { @if (t.startsWith('[')) { <mark>{{ t }}</mark> } @else { {{ t }} } }</p>
+          <p>{{ c.about }}</p>
+          <a class="btn" routerLink="/search" [queryParams]="{ cat: c.name }">See {{ c.total }} {{ c.name.toLowerCase() }} prompts</a>
+        </div>
+      }
+    </article>
+  }
+</section>
+
+<section class="talk">
+  <h2>Still wondering?</h2>
+  <div class="thread" aria-live="polite">
+    @for (q of asked(); track q) {
+      <p class="me">{{ q }}</p>
+      <p class="them">{{ answer(q) }}</p>
+    }
+  </div>
+  <div class="suggest">
+    @for (f of faqs; track f.q) {
+      @if (!asked().includes(f.q)) { <button type="button" (click)="ask(f.q)">{{ f.q }}</button> }
+    }
+  </div>
+</section>
+
+<a class="join" routerLink="/signup">
+  <span>Your best prompt is still in your chat history.</span>
+  <b>Sign up and post it</b>
+</a>

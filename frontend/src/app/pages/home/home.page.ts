@@ -6,11 +6,12 @@ import { Appear } from '../../shared/directives/appear.directive';
 import { Icon } from '../../shared/components/icon/icon.component';
 import { Typed } from '../../shared/components/typed/typed.component';
 
+import { HomeInfo } from './home-info/home-info.component';
 import { PromptStore } from '../../core/services/prompt-store.service';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, PromptCard, Appear, Icon, Typed],
+  imports: [RouterLink, PromptCard, Appear, Icon, Typed, HomeInfo],
   templateUrl: './home.page.html',
 })
 export class HomePage {
@@ -18,7 +19,7 @@ export class HomePage {
   private router = inject(Router);
   categories = CATEGORIES.slice(1);
   total = computed(() => this.store.all().length);
-  limit = signal(20);
+  limit = signal(8);
   visible = computed(() => this.store.all().slice(0, this.limit()));
   go() { this.router.navigateByUrl('/search'); }
 }
