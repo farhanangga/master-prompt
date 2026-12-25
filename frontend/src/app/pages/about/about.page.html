@@ -1,3 +1,17 @@
+@if (session.loggedIn()) {
+<main class="settings about-mini">
+  <app-page-bar heading="About" fallback="/settings" />
+  <div class="card">
+    <img src="icon-1.png" alt="">
+    <h2>Master Prompt</h2>
+    <p>A home for trending AI prompts. Find one, use it, and share your own.</p>
+  </div>
+  <div class="card maker">
+    <img src="kawan.png" alt="">
+    <p><small>Developed by</small>Kawan Group IT Solution</p>
+  </div>
+</main>
+} @else {
 <main class="about">
   <section class="hero compact">
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -21,3 +35,4 @@
     </div>
   </section>
 </main>
+}
