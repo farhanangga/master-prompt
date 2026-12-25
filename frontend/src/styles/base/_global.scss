@@ -2,13 +2,14 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-body { font-family: 'Plus Jakarta Sans', sans-serif; color: black; background: white; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; color: var(--text); background: var(--bg); }
 
 a { color: inherit; text-decoration: none; }
 
 button, input { font: inherit; color: inherit; }
+textarea, select { color: inherit; }
 
-:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 main { width: min(1400px, 100% - 32px); margin-inline: auto; }
 

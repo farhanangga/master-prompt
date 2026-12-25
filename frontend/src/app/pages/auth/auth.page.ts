@@ -14,5 +14,5 @@ export class AuthPage {
   nameBox?: HTMLInputElement;
   private session = inject(Session);
   private router = inject(Router);
-  submit(name?: string) { this.session.login(name?.trim()); this.router.navigateByUrl('/dashboard'); }
+  submit(email: string, name?: string) { this.session.login(email, name?.trim()); this.router.navigateByUrl('/dashboard'); }
 }

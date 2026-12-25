@@ -6,6 +6,7 @@ import { SigninModal } from './shared/components/signin-modal/signin-modal.compo
 import { AuthGate } from './core/services/auth-gate.service';
 import { Toast } from './core/services/toast.service';
 import { Session } from './core/services/session.service';
+import { Theme } from './core/services/theme.service';
 import { FooterComponent } from './layout/footer/footer.component';
 
 @Component({
@@ -29,4 +30,6 @@ export class AppComponent {
   session = inject(Session);
   toast = inject(Toast);
   gate = inject(AuthGate);
+  // diaktifkan sejak awal agar tema terpasang di semua halaman
+  private theme = inject(Theme);
 }

@@ -9,7 +9,7 @@ app-icon { display: inline-flex; }
 svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 
 .thumb {
-  position: relative; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: #eee;
+  position: relative; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: var(--media);
   img { width: 100%; height: 100%; object-fit: cover; }
   .copy { position: absolute; inset: 0; width: 100%; border: 0; background: none; cursor: copy; }
   &:hover .overlay, &:focus-within .overlay { opacity: 1; }
@@ -17,17 +17,18 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 
 .overlay {
   position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 6px; padding: 36px 10px 10px;
-  background: linear-gradient(transparent, rgba(black, .8)); color: white; opacity: 0; transition: opacity .25s; pointer-events: none;
+  background: linear-gradient(transparent, rgba(black, .8)); color: #fff; opacity: 0; transition: opacity .25s; pointer-events: none;
   span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .82rem; font-weight: 600; }
-  button { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: white; color: black; cursor: pointer; pointer-events: auto; }
+  button { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: #fff; color: #000; cursor: pointer; pointer-events: auto; }
+  button:hover { background: #eee; }
   button.on svg { fill: currentColor; }
 }
 
 .meta {
   display: flex; align-items: center; gap: 8px; padding-top: 8px; font-size: .78rem;
-  i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: black; color: white; font-style: normal; font-size: .68rem; }
+  i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--on-ink); font-style: normal; font-size: .68rem; }
   b { margin-right: auto; font-weight: 600; }
-  span { display: flex; align-items: center; gap: 3px; color: #666; }
+  span { display: flex; align-items: center; gap: 3px; color: var(--muted); }
   svg { width: 14px; height: 14px; }
 }
 

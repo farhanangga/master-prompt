@@ -1,7 +1,7 @@
 @use '../abstracts/variables' as *;
 
 .nav {
-  position: sticky; top: 0; z-index: 10; background: white; border-bottom: 1px solid #e5e5e5;
+  position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--line);
   display: flex; justify-content: space-between; align-items: center; padding: 12px 24px;
   nav { display: flex; gap: 8px; }
 }
@@ -9,7 +9,7 @@
 .logo { font: 800 1.2rem $display; }
 
 .nav .link { padding: 9px 12px; border-radius: 99px; font-weight: 600; font-size: .9rem; transition: background .2s;
-  &:hover { background: #f0f0f0; } }
+  &:hover { background: var(--soft); } }
 
 .nav nav { align-items: center; }
 

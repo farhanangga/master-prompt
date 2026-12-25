@@ -1,18 +1,18 @@
-.modal-top .dots { position: absolute; top: 12px; right: 56px; border: 1px solid #ddd; }
+.modal-top .dots { position: absolute; top: 12px; right: 56px; border: 1px solid var(--line-strong); }
 .modal-body.logged .meta { padding-right: 88px; }
-.badge { align-self: flex-start; padding: 4px 10px; border-radius: 99px; background: #fff1c2; font-size: .8rem; font-weight: 600; }
+.badge { align-self: flex-start; padding: 4px 10px; border-radius: 99px; background: var(--badge-bg); color: var(--badge-text); font-size: .8rem; font-weight: 600; }
 
-.sheet { margin: auto; width: min(360px, calc(100% - 32px)); max-height: 90dvh; border: 0; border-radius: 18px; color: black; background: white;
+.sheet { margin: auto; width: min(360px, calc(100% - 32px)); max-height: 90dvh; border: 0; border-radius: 18px; color: var(--text); background: var(--surface);
   &::backdrop { background: rgba(0, 0, 0, .5); } }
 .sheet-body { display: grid; padding: 8px;
   > a, > button { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 0 16px; border: 0; border-radius: 12px; background: none; font-weight: 600; text-align: left; cursor: pointer;
-    &:hover { background: #f4f4f4; } }
-  .danger { color: #c4122f; }
-  .cancel { justify-content: center; border-top: 1px solid #eee; border-radius: 0; }
-  .ask { display: grid; gap: 6px; padding: 16px; text-align: center; span { color: #666; font-size: .9rem; } }
+    &:hover { background: var(--soft); } }
+  .danger { color: var(--danger); }
+  .cancel { justify-content: center; border-top: 1px solid var(--line-soft); border-radius: 0; }
+  .ask { display: grid; gap: 6px; padding: 16px; text-align: center; span { color: var(--muted); font-size: .9rem; } }
   small { padding: 0 16px; text-align: center; overflow-wrap: anywhere; } }
 
-.toast { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; z-index: 50; display: flex; align-items: center; gap: 16px; width: max-content; max-width: calc(100% - 32px); padding: 12px 20px; border-radius: 99px; background: black; color: white; font-size: .9rem;
+.toast { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; z-index: 50; display: flex; align-items: center; gap: 16px; width: max-content; max-width: calc(100% - 32px); padding: 12px 20px; border-radius: 99px; background: var(--toast); color: #fff; font-size: .9rem;
   button { border: 0; background: none; color: #00e58a; font-weight: 700; cursor: pointer; } }
 
 .form-actions { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -20,7 +20,7 @@
 .settings.archive { max-width: 1000px;
   > .muted { margin-bottom: 16px; }
   .grid > div { display: grid; align-content: start; gap: 8px; min-width: 0; } }
-.blank { display: grid; justify-items: center; gap: 10px; padding: 64px 16px; text-align: center; p { color: #666; max-width: 40ch; } }
+.blank { display: grid; justify-items: center; gap: 10px; padding: 64px 16px; text-align: center; p { color: var(--muted); max-width: 40ch; } }
 
 // HP: opsi muncul sebagai bottom sheet
 @media (max-width: 560px) {
@@ -32,11 +32,11 @@
 }
 
 // About versi ringkas (setelah login)
-.about-mini .card { display: grid; justify-items: center; gap: 8px; margin-bottom: 12px; padding: 20px; border: 1px solid #e5e5e5; border-radius: 14px; text-align: center;
+.about-mini .card { display: grid; justify-items: center; gap: 8px; margin-bottom: 12px; padding: 20px; border: 1px solid var(--line); border-radius: 14px; text-align: center;
   img { width: 48px; height: 48px; object-fit: contain; }
   h2 { margin: 0; }
-  p { max-width: 36ch; color: #555; font-size: .9rem; line-height: 1.6; } }
+  p { max-width: 36ch; color: var(--muted-2); font-size: .9rem; line-height: 1.6; } }
 .about-mini .card.maker { display: flex; align-items: center; gap: 12px; text-align: left;
   img { width: 40px; height: 40px; }
-  p { color: black; font-weight: 600; }
+  p { color: var(--text); font-weight: 600; }
   small { display: block; font-weight: 400; } }

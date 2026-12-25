@@ -1,0 +1,24 @@
+// Semua warna yang berubah antara light dan dark mode ada di sini.
+// Class .dark hanya dipasang saat user sudah login (lihat core/services/theme.service.ts).
+:root {
+  color-scheme: light;
+  --bg: #fff; --surface: #fff; --soft: #f4f4f4; --media: #eee;
+  --text: #000; --muted: #666; --muted-2: #555;
+  --ink: #000; --on-ink: #fff; --ink-hover: #333;
+  --line: #e5e5e5; --line-strong: #ddd; --line-soft: #eee; --line-dash: #bbb;
+  --danger: #c4122f; --focus: #2563eb; --ring: rgba(0, 0, 0, .1);
+  --badge-bg: #fff1c2; --badge-text: #000; --toast: #000;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --bg: #101216; --surface: #181b21; --soft: #22262e; --media: #2a2f38;
+  --text: #eceef2; --muted: #a3a9b5; --muted-2: #b9bec8;
+  --ink: #eceef2; --on-ink: #101216; --ink-hover: #cdd1d9;
+  --line: #2c313b; --line-strong: #3b414d; --line-soft: #272c35; --line-dash: #555d6b;
+  --danger: #ff7b8b; --focus: #6ea8ff; --ring: rgba(255, 255, 255, .14);
+  --badge-bg: #3d3310; --badge-text: #ffe08a; --toast: #2e343f;
+
+  // logo bergambar gelap diberi alas putih supaya tetap terlihat
+  .side .logo img, .topbar .brand img, .modal-top .brand img, .about-mini .card img { background: #fff; border-radius: 8px; padding: 3px; }
+}

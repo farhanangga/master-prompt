@@ -1,16 +1,16 @@
 @use '../abstracts/variables' as *;
 
 .btn {
-  display: inline-block; border: 1px solid black; border-radius: 99px; cursor: pointer;
-  padding: 9px 20px; font-weight: 600; background: black; color: white; transition: opacity .2s;
+  display: inline-block; border: 1px solid var(--ink); border-radius: 99px; cursor: pointer;
+  padding: 9px 20px; font-weight: 600; background: var(--ink); color: var(--on-ink); transition: opacity .2s;
   &:hover { opacity: .8; }
-  &.ghost { background: white; color: black; border-color: #ddd; }
+  &.ghost { background: var(--surface); color: var(--text); border-color: var(--line-strong); }
   &.big { padding: 14px 32px; }
 }
 
-.ico { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border: 0; border-radius: 50%; background: white; color: black; cursor: pointer; transition: transform .2s, background .2s;
-  &:hover { transform: scale(1.1); background: #eee; } }
+.ico { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border: 0; border-radius: 50%; background: var(--surface); color: var(--text); cursor: pointer; transition: transform .2s, background .2s;
+  &:hover { transform: scale(1.1); background: var(--media); } }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: transform .2s, background .2s, color .2s;
-  &:hover { opacity: 1; transform: translateY(-2px); background: #333; }
-  &.ghost:hover { background: black; color: white; border-color: black; } }
+  &:hover { opacity: 1; transform: translateY(-2px); background: var(--ink-hover); }
+  &.ghost:hover { background: var(--ink); color: var(--on-ink); border-color: var(--ink); } }
