@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { passwordRules } from '../../core/data/password-rules';
 import { Session } from '../../core/services/session.service';
 import { Verification } from '../../core/services/verification.service';
 
@@ -33,16 +34,7 @@ export class SignupPage {
     if (this.session.usernameTaken(u)) return { ok: false, text: `@${u} is already taken` };
     return { ok: true, text: `@${u} is available` };
   });
-  rules = computed(() => {
-    const p = this.password(), u = this.username();
-    return [
-      { text: 'At least 8 characters', ok: p.length >= 8 },
-      { text: 'Uppercase and lowercase letters', ok: /[a-z]/.test(p) && /[A-Z]/.test(p) },
-      { text: 'At least one number', ok: /\d/.test(p) },
-      { text: 'At least one symbol, such as ! @ #', ok: /[^A-Za-z0-9\s]/.test(p) },
-      { text: 'Does not contain your username', ok: !!p && (!u || !p.toLowerCase().includes(u)) },
-    ];
-  });
+  rules = computed(() => passwordRules(this.password(), this.username()));
   emailOk = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(this.email().trim()));
   canContinue = computed(() => [
     !!this.name().trim() && this.usernameState().ok,

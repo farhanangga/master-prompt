@@ -77,6 +77,16 @@ export class Session {
     this.start(id);
     return true;
   }
+  /** ganti password akun terdaftar lalu langsung masuk; panggil hanya setelah email terverifikasi */
+  async resetPassword(email: string, password: string) {
+    const id = email.trim().toLowerCase();
+    const a = this.accounts()[id];
+    if (!a) return false;
+    const salt = randomSalt();
+    if (!this.save(id, { ...a, salt, hash: await hashPassword(password, salt) })) return false;
+    this.start(id);
+    return true;
+  }
   signInDemo() { this.start(DEMO_ID); }
   logout() { this.loggedIn.set(false); this.persistSession(); }
 

@@ -1,0 +1,41 @@
+<main class="signup">
+  <a routerLink="/" class="logo"><img src="icon-1.png" alt="">Master Prompt</a>
+
+  <form (submit)="next($event)" novalidate>
+    <div class="progress" role="progressbar" aria-label="Password reset progress" aria-valuemin="1" aria-valuemax="3" [attr.aria-valuenow]="step() + 1">
+      @for (t of titles; track t) { <i [class.done]="$index <= step()"></i> }
+    </div>
+    <p class="muted">Step {{ step() + 1 }} of 3</p>
+    <h1>{{ titles[step()] }}</h1>
+
+    @switch (step()) {
+      @case (0) {
+        <p class="muted">Enter your account email and we will send you a 6-digit code.</p>
+        <label>Email<input type="email" name="email" autocomplete="email" placeholder="you@example.com" [value]="email()" (input)="email.set($any($event.target).value); error.set('')"></label>
+      }
+      @case (1) {
+        <p class="muted">Enter the code for <b>{{ email().trim() }}</b>. It expires in 10 minutes.</p>
+        <p class="demo">Demo mode, no email is sent. Your code is <b>{{ mail.demoCode() }}</b></p>
+        <label>Verification code<input #c class="code" name="code" inputmode="numeric" autocomplete="one-time-code" [value]="code()" (input)="setCode(c)"></label>
+        <p class="links">
+          <button type="button" [disabled]="mail.wait() > 0" (click)="resend()">{{ mail.wait() > 0 ? 'Resend code in ' + mail.wait() + 's' : 'Resend code' }}</button>
+          <button type="button" (click)="changeEmail()">Change email</button>
+        </p>
+      }
+      @case (2) {
+        <label>New password<input name="password" autocomplete="new-password" [type]="show() ? 'text' : 'password'" [value]="password()" (input)="password.set($any($event.target).value)"></label>
+        <ul class="rules">
+          @for (r of rules(); track r.text) { <li [class.good]="r.ok"><span aria-hidden="true">{{ r.ok ? '✓' : '○' }}</span>{{ r.text }}<span class="sr">{{ r.ok ? ', done' : ', not yet' }}</span></li> }
+        </ul>
+        <label>Confirm new password<input name="confirm" autocomplete="new-password" [type]="show() ? 'text' : 'password'" [value]="confirm()" (input)="confirm.set($any($event.target).value)"></label>
+        @if (confirm()) { <p class="hint" aria-live="polite" [class.good]="password() === confirm()" [class.bad]="password() !== confirm()">{{ password() === confirm() ? 'Passwords match' : 'Passwords do not match' }}</p> }
+        <label class="check"><input type="checkbox" [checked]="show()" (change)="show.set(!show())">Show password</label>
+      }
+    }
+
+    <p class="hint bad" role="alert">{{ error() }}</p>
+    <button class="btn big" [disabled]="!canContinue() || busy()">{{ step() === 0 ? 'Send code' : step() === 1 ? 'Verify code' : (busy() ? 'Saving…' : 'Save password and sign in') }}</button>
+  </form>
+
+  <p><a class="signin" routerLink="/signin">Back to sign in</a></p>
+</main>

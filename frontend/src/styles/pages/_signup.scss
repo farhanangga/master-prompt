@@ -1,6 +1,6 @@
 @use '../abstracts/variables' as *;
 
-// halaman sign up: hanya form, tanpa navbar dan footer
+// halaman sign up dan lupa password: hanya form, tanpa navbar dan footer
 .signup { width: min(400px, 100% - 32px); min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding-block: 32px;
   form { display: flex; flex-direction: column; gap: 14px; width: 100%; }
   h1 { font: 800 2rem/1.15 $display; }
@@ -11,7 +11,7 @@
   .check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
   .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
   .signin { font-weight: 700; text-decoration: underline; } }
-.progress { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+.progress { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px;
   i { height: 4px; border-radius: 4px; background: var(--line); &.done { background: var(--ink); } } }
 .hint { font-size: .8rem; color: var(--muted); margin-top: -6px; &:empty { display: none; } }
 .rules { list-style: none; display: grid; gap: 4px; font-size: .8rem; color: var(--muted);

@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { HomePage } from './pages/home/home.page';
 import { SearchPage } from './pages/search/search.page';
+import { ForgotPage } from './pages/forgot/forgot.page';
 import { SignupPage } from './pages/signup/signup.page';
 import { AuthPage } from './pages/auth/auth.page';
 import { ResultsPage } from './pages/results/results.page';
@@ -32,6 +33,7 @@ export const routes: Routes = [
   { path: 'results', component: ResultsPage },
   { path: 'about', component: AboutPage },
   { path: 'signin', component: AuthPage, canActivate: [guestGuard] },
+  { path: 'forgot-password', component: ForgotPage, canActivate: [guestGuard] },
   { path: 'signup', component: SignupPage, canActivate: [guestGuard] },
   // harus setelah semua halaman lain: (domain)/username
   { path: ':username', component: ProfilePage },

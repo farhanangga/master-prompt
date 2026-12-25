@@ -9,6 +9,7 @@
     <h1>Welcome back</h1>
     <label>Email<input #emailBox type="email" placeholder="you@example.com" required autocomplete="email"></label>
     <label>Password<input #passwordBox type="password" required autocomplete="current-password"></label>
+    <a class="forgot" routerLink="/forgot-password">Forgot password?</a>
     <p class="error" role="alert">{{ error() }}</p>
     <button class="btn big">Sign in</button>
     <button type="button" class="btn ghost" (click)="demo()">Use demo account</button>

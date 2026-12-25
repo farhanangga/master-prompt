@@ -39,3 +39,4 @@
   h2 { font: 800 1.8rem/1.2 $display; margin-bottom: 12px; } }
 
 .auth .error { color: var(--danger); font-size: .9rem; &:empty { display: none; } }
+.auth form .forgot { align-self: flex-end; margin-top: -8px; font-size: .85rem; }

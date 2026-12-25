@@ -12,6 +12,8 @@ import { Session } from './core/services/session.service';
 import { Theme } from './core/services/theme.service';
 import { FooterComponent } from './layout/footer/footer.component';
 
+const BARE = /^\/(signup|forgot-password)/;
+
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -36,8 +38,8 @@ export class AppComponent {
   private router = inject(Router);
   private location = inject(Location);
   /** halaman tanpa navbar dan footer */
-  bare = toSignal(this.router.events.pipe(filter(e => e instanceof NavigationEnd), map(e => e.urlAfterRedirects.startsWith('/signup'))),
-    { initialValue: this.location.path().startsWith('/signup') });
+  bare = toSignal(this.router.events.pipe(filter(e => e instanceof NavigationEnd), map(e => BARE.test(e.urlAfterRedirects))),
+    { initialValue: BARE.test(this.location.path()) });
   // diaktifkan sejak awal agar tema terpasang di semua halaman
   private theme = inject(Theme);
 }
