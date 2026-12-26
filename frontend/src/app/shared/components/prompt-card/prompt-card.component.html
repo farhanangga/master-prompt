@@ -1,8 +1,9 @@
+<h3 class="card-title">{{ prompt.title }}</h3>
 <div class="thumb">
   @if (!broken()) { <img [src]="prompt.image" alt="" [attr.loading]="eager ? 'eager' : 'lazy'" (error)="broken.set(true)"> }
   <button class="open" (click)="view()" [attr.aria-label]="'View ' + prompt.title"></button>
   <div class="overlay">
-    <span aria-live="polite">{{ copied() ? 'Copied' : prompt.title }}</span>
+    <span aria-live="polite" [class.copied]="copied()">{{ copied() ? 'Copied' : prompt.title }}</span>
     <button class="ico" title="Copy prompt" aria-label="Copy prompt" (click)="act('copy')"><app-icon name="copy" /></button>
     <button class="ico" title="Save" aria-label="Save" [class.on]="session.saved().includes(prompt.id)" [attr.aria-pressed]="session.saved().includes(prompt.id)" (click)="act('saved')"><app-icon name="save" /></button>
     <button class="ico" title="Like" aria-label="Like" [class.on]="session.liked().includes(prompt.id)" [attr.aria-pressed]="session.liked().includes(prompt.id)" (click)="act('liked')"><app-icon name="heart" /></button>
@@ -12,5 +13,9 @@
   <a class="author" [routerLink]="session.profileLink(prompt.author)"><i>{{ prompt.author[0] }}</i><b>{{ prompt.author }}</b></a>
   <span><app-icon name="heart" />{{ prompt.likes }}</span>
   <span><app-icon name="eye" />{{ prompt.views }}</span>
+</div>
+<div class="card-info">
+  <p>{{ prompt.description || prompt.text }}</p>
+  <button type="button" [attr.aria-label]="'Show more: ' + prompt.title" (click)="view()">Show more</button>
 </div>
 @if (open()) { <app-prompt-modal [prompt]="prompt" (closed)="open.set(false)" /> }
