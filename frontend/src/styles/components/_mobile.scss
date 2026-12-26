@@ -41,7 +41,7 @@
       .numbers { justify-content: space-around; padding: 8px; background: var(--soft); border-radius: 12px; font-size: .8rem;
         b { font: 800 1.1rem 'Bricolage Grotesque', sans-serif; } }
       .profile-actions > :not(.share) { flex: 1; text-align: center; justify-content: center; } }
-    .numbers > * { display: grid; justify-items: center; }
+    .numbers span { display: grid; justify-items: center; }
     .tabs { margin: 10px 0; button { padding-block: 10px; } } }
 }
 
@@ -116,4 +116,10 @@ main.results .hero.compact .chips {
     .card-info { display: block; padding: 8px 16px 0;
       p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: .86rem; line-height: 1.55; color: var(--muted); }
       button { min-height: 32px; border: 0; background: none; padding: 4px 0 0; color: var(--text); font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; } } }
+}
+
+// Home mobile: tanpa tag kategori, hero mengikuti tinggi teksnya
+@media (max-width: 860px) {
+  .shell main.dash .hero.compact { min-height: 0; padding: 22px 14px; margin-bottom: 14px;
+    .chips { display: none; } }
 }
