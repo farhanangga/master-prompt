@@ -102,3 +102,18 @@ main.results .hero.compact .chips {
   .chip { flex: none; } }
 @media (max-width: 860px) {
   main.results .hero.compact .chips { justify-content: flex-start; margin: 10px -12px 0; padding-inline: 12px; } }
+
+// Judul dan deskripsi kartu hanya untuk feed Home di mobile
+.card-title, .card-info { display: none; }
+
+@media (max-width: 860px) {
+  .shell main.dash .grid { gap: 0;
+    app-prompt-card { min-width: 0; padding-block: 14px 18px; border-bottom: 8px solid var(--soft); }
+    .card-title { display: block; padding: 0 16px 10px; font-size: 1rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+    // judul sudah di atas gambar; teks di overlay hanya muncul untuk "Copied"
+    .overlay span:not(.copied) { visibility: hidden; }
+    .meta { padding-inline: 16px; }
+    .card-info { display: block; padding: 8px 16px 0;
+      p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: .86rem; line-height: 1.55; color: var(--muted); }
+      button { min-height: 32px; border: 0; background: none; padding: 4px 0 0; color: var(--text); font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; } } }
+}
