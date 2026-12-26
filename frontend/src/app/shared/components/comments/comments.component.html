@@ -1,0 +1,58 @@
+<h4>Comments ({{ total() }})</h4>
+
+<ul class="thread">
+  @for (c of threads().slice(0, limit()); track c.id) {
+    <li>
+      <ng-container [ngTemplateOutlet]="item" [ngTemplateOutletContext]="{ c: c, root: c.id }" />
+      @if (c.replies.length) {
+        <button type="button" class="more-replies" [attr.aria-expanded]="opened().includes(c.id)" (click)="toggle(c.id)">
+          {{ opened().includes(c.id) ? 'Hide replies' : 'View ' + c.replies.length + (c.replies.length > 1 ? ' replies' : ' reply') }}
+        </button>
+        @if (opened().includes(c.id)) {
+          <ul class="replies">
+            @for (r of c.replies; track r.id) { <li><ng-container [ngTemplateOutlet]="item" [ngTemplateOutletContext]="{ c: r, root: c.id }" /></li> }
+          </ul>
+        }
+      }
+    </li>
+  } @empty { <li class="muted">No comments yet. Be the first.</li> }
+</ul>
+@if (threads().length > limit()) { <button type="button" class="btn ghost load" (click)="limit.set(limit() + 6)">Show more comments</button> }
+
+<ng-template #item let-c="c" let-root="root">
+  @let who = person(c.by);
+  <article class="comment" [attr.data-id]="c.id">
+    <span class="face" aria-hidden="true">@if (who.photo) { <img [src]="who.photo" alt=""> } @else { {{ who.name.charAt(0) }} }</span>
+    <div>
+      <p><a class="who" [routerLink]="['/', who.username]" (click)="visit.emit(who.username)">{{ who.username }}</a>
+        @for (t of parts(c.text); track $index) {@if (t.username) {<a class="mention" [routerLink]="['/', t.username]" (click)="visit.emit(t.username)">{{ t.part }}</a>} @else {<span>{{ t.part }}</span>}}</p>
+      <p class="under"><span>{{ ago(c.created) }}</span>@if (session.loggedIn()) { <button type="button" (click)="reply(root, c.by)">Reply</button> }</p>
+    </div>
+  </article>
+</ng-template>
+
+@if (session.loggedIn()) {
+  <form class="composer" (submit)="send($event)">
+    @if (replyTo(); as r) {
+      <p class="replying">Replying to &#64;{{ r.username }}<button type="button" (click)="cancelReply()">Cancel</button></p>
+    }
+    @if (suggestions().length) {
+      <ul class="suggest" role="listbox" id="mention-list" aria-label="People to tag">
+        @for (p of suggestions(); track p.username) {
+          <li role="option" [id]="'tag-' + p.username" [attr.aria-selected]="$index === active()" (mousedown)="$event.preventDefault()" (click)="tag(p.username)">
+            <b>&#64;{{ p.username }}</b><small>{{ p.name }}</small>
+          </li>
+        }
+      </ul>
+    }
+    <div class="row">
+      <input #box maxlength="500" autocomplete="off" placeholder="Write a comment, use @ to tag" aria-label="Write a comment" aria-controls="mention-list"
+        [attr.aria-activedescendant]="suggestions().length ? 'tag-' + suggestions()[active()]?.username : null"
+        (input)="type(box)" (click)="track(box)" (keydown)="key($event)" (blur)="query.set(null)">
+      <button class="btn" [disabled]="!text().trim()">Send</button>
+    </div>
+    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+  </form>
+} @else {
+  <p class="muted"><a class="who" routerLink="/signin">Sign in</a> to comment.</p>
+}
