@@ -7,12 +7,19 @@ import { PromptStore } from '../../core/services/prompt-store.service';
 import { Session } from '../../core/services/session.service';
 import { Icon } from '../../shared/components/icon/icon.component';
 
+import { CardView } from '../../core/models/prompt.model';
+
+import { CardViewEditor } from '../../shared/components/card-view/card-view.component';
+
+import { PageBar } from '../../shared/components/page-bar/page-bar.component';
+
+const CENTER: CardView = { fit: 'cover', x: 50, y: 50 };
 const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
 @Component({
   selector: 'app-create',
   standalone: true,
-  imports: [Icon],
+  imports: [Icon, CardViewEditor, PageBar],
   templateUrl: './create.page.html',
 })
 export class CreatePage {
@@ -35,6 +42,8 @@ export class CreatePage {
   }
   language = signal('English');
   image = signal('');
+  view = signal<CardView>(CENTER);
+  adjusting = signal(false);
   busy = signal(false);
   dragging = signal(false);
   error = signal('');
@@ -48,14 +57,14 @@ export class CreatePage {
     if (this.id && !p) this.router.navigateByUrl('/profile', { replaceUrl: true });
     if (!p) return;
     this.title.set(p.title); this.description.set(p.description ?? ''); this.text.set(p.text);
-    this.category.set(p.category); this.selected.set(p.tools); this.language.set(p.language); this.image.set(p.image);
+    this.category.set(p.category); this.selected.set(p.tools); this.language.set(p.language); this.image.set(p.image); this.view.set(p.view ?? CENTER);
   }
   changed() {
     const p = this.editing!;
     return this.title() !== p.title || this.description() !== (p.description ?? '') || this.text() !== p.text || this.category() !== p.category
-      || this.selected().join() !== p.tools.join() || this.language() !== p.language || this.image() !== p.image;
+      || this.selected().join() !== p.tools.join() || this.language() !== p.language || this.image() !== p.image
+      || JSON.stringify(this.view()) !== JSON.stringify(p.view ?? CENTER);
   }
-  cancel() { this.router.navigateByUrl(this.editing?.archived ? '/settings/archive' : '/profile'); }
 
   private depth = 0; // dragenter/leave juga terpicu oleh elemen anak
   private job = 0;   // hanya gambar terakhir yang dipakai
@@ -94,7 +103,7 @@ export class CreatePage {
     this.error.set('');
     try {
       const data = await this.shrink(file);
-      if (job === this.job) this.image.set(data);
+      if (job === this.job) { this.image.set(data); this.view.set(CENTER); }
     } catch {
       if (job === this.job) this.error.set('This image could not be read. Try another file.');
     }
@@ -126,7 +135,7 @@ export class CreatePage {
       this.error.set(this.busy() ? 'The image is still processing.' : `Add ${missing.join(', ')} to publish.`);
       return;
     }
-    const fields = { title, description: this.description().trim(), text, image: this.image(), category: this.category(), tools: this.selected(), language: this.language() };
+    const fields = { title, description: this.description().trim(), text, image: this.image(), view: this.view(), category: this.category(), tools: this.selected(), language: this.language() };
     if (this.editing) {
       if (!this.store.update(this.editing.id, fields)) { this.error.set('Browser storage is full. Delete an older post, then save again.'); return; }
       this.toast.show('Changes saved');
@@ -137,7 +146,7 @@ export class CreatePage {
     const name = this.session.user().username, id = Date.now();
     const author = name.charAt(0).toUpperCase() + name.slice(1);
     const saved = this.store.add({
-      id, created: id, owner: this.session.account(), title, description: this.description().trim(), text, author, image: this.image(),
+      id, created: id, owner: this.session.account(), title, description: this.description().trim(), text, author, image: this.image(), view: this.view(),
       category: this.category(), tools: this.selected(), language: this.language(), likes: 0, views: '0', days: 0,
     });
     if (saved) this.router.navigate(['/dashboard', author.toLowerCase(), id]);

@@ -1,15 +1,14 @@
 <main class="create">
-  <header>
-    <h1>{{ editing ? 'Edit post' : 'New prompt' }}</h1>
-    <p class="muted">Drop the result image anywhere on this page, or paste it.</p>
-  </header>
+  <app-page-bar [heading]="editing ? 'Edit post' : 'New prompt'" [fallback]="editing?.archived ? '/settings/archive' : '/profile'" />
+  <p class="muted intro">Drop the result image anywhere on this page, or paste it.</p>
 
   <div class="stage">
     <div class="drop" [class.over]="dragging()" [class.filled]="image()">
       <label>
         <input #file class="sr" type="file" accept="image/jpeg,image/png,image/webp,image/gif" [attr.aria-label]="image() ? 'Replace image' : 'Choose image'" (change)="pick(file)">
         @if (image()) {
-          @for (src of [image()]; track src) { <img [src]="src" alt="Preview of your image"> }
+          @for (src of [image()]; track src) { <img [src]="src" alt="Preview of your image" [style.object-fit]="view().fit" [style.object-position]="view().x + '% ' + view().y + '%'"
+            [style.transform-origin]="view().x + '% ' + view().y + '%'" [style.transform]="'scale(' + (view().zoom || 1) + ')'"> }
           <span class="caption">{{ title() || 'Your title shows here' }}</span>
         } @else {
           <span class="stack" aria-hidden="true"><i></i><i></i><i><app-icon name="image" /></i></span>
@@ -23,6 +22,10 @@
   </div>
 
   <form novalidate (submit)="publish($event)">
+    @if (image()) {
+      <button type="button" class="btn ghost" (click)="adjusting.set(true)">Adjust card view</button>
+    }
+    @if (adjusting()) { <app-card-view [src]="image()" [value]="view()" (saved)="view.set($event)" (closed)="adjusting.set(false)" /> }
     <label>Title<input #t maxlength="80" required placeholder="Cinematic golden hour portrait" [value]="title()" (input)="title.set(t.value)"></label>
     <label>Description (optional)<textarea #d rows="3" maxlength="300" placeholder="What does this prompt make, and when is it useful?" [value]="description()" (input)="description.set(d.value)"></textarea>
       <small class="muted">{{ description().length }}/300</small></label>
@@ -40,7 +43,6 @@
     <p class="error" role="alert">{{ error() }}</p>
     <div class="form-actions">
       <button class="btn big" [disabled]="busy() || (editing && !changed())">{{ editing ? 'Save changes' : 'Publish prompt' }}</button>
-      @if (editing) { <button type="button" class="btn big ghost" (click)="cancel()">Cancel</button> }
     </div>
   </form>
 

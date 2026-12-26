@@ -123,3 +123,6 @@ main.results .hero.compact .chips {
   .shell main.dash .hero.compact { min-height: 0; padding: 22px 14px; margin-bottom: 14px;
     .chips { display: none; } }
 }
+
+// Feed Home mobile menampilkan gambar utuh, jadi zoom kartu tidak dipakai
+@media (max-width: 860px) { .shell main.dash .grid .thumb img { transform: none !important; } }
