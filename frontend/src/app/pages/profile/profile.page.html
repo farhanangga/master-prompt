@@ -13,8 +13,8 @@
       </p>
       <p class="numbers">
         <span><b>{{ lists().posts.length }}</b> posts</span>
-        <button type="button" aria-haspopup="dialog" (click)="showPeople('followers')"><b>{{ u.followers }}</b> followers</button>
-        <button type="button" aria-haspopup="dialog" (click)="showPeople('following')"><b>{{ u.following }}</b> following</button>
+        <span><b>{{ u.followers }}</b> followers</span>
+        <span><b>{{ u.following }}</b> following</span>
         <span><b>{{ total() }}</b> likes</span>
       </p>
       <div class="profile-actions">
@@ -38,7 +38,6 @@
       @empty { <p class="empty">Nothing here yet.</p> }
     </section>
     @if (lists()[tab()].length > limit()) { <div class="sentinel" [infinite]="limit()" (reached)="limit.set(limit() + 12)"></div> }
-    @if (people(); as tab) { <app-follow-modal [username]="u.username" [start]="tab" [lists]="network()" (closed)="people.set(null)" /> }
   } @else {
     <p class="empty">This user was not found.</p>
   }
