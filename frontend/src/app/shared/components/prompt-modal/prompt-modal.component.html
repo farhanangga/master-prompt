@@ -1,4 +1,4 @@
-<dialog #dlg class="modal" (close)="closed.emit()" (click)="$event.target === dlg && dlg.close()">
+<dialog #dlg class="modal" (close)="closed.emit()" (click)="$event.target === dlg ? dlg.close() : null">
   <div class="modal-top">
     <span class="brand"><img src="icon-1.png" alt="">Master Prompt</span>
     @if (view() !== 'guest') {
@@ -39,22 +39,16 @@
       <h4>Try it in</h4>
       <div class="actions">
         @for (t of prompt.tools; track t) {
-          <a class="btn ghost" target="_blank" rel="noopener" [href]="link(t)" (click)="t === 'Gemini' && forGemini()">{{ t }}</a>
+          <a class="btn ghost" target="_blank" rel="noopener" [href]="link(t)" (click)="t === 'Gemini' ? forGemini() : null">{{ t }}</a>
         }
       </div>
       <small aria-live="polite">{{ note() }}</small>
-      <h4>Comments</h4>
-      <div class="comment"><b>Dewi</b> Great results, I only changed the theme.</div>
-      <div class="comment"><b>Arif</b> Tried it, works really well.</div>
-      <form (submit)="$event.preventDefault(); act('other')">
-        <input placeholder="Write a comment" aria-label="Write a comment">
-        <button class="btn">Send</button>
-      </form>
+      <app-comments [prompt]="prompt" (visit)="closeIfCurrent($event)" />
     </div>
   </div>
 </dialog>
 
-<dialog #opts class="sheet" aria-label="Post options" (click)="$event.target === opts && opts.close()">
+<dialog #opts class="sheet" aria-label="Post options" (click)="$event.target === opts ? opts.close() : null">
   <div class="sheet-body">
     @if (confirming()) {
       <p class="ask"><b>Delete this post?</b><span>This cannot be undone. Archive it if you only want to hide it.</span></p>

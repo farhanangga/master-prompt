@@ -6,7 +6,7 @@ import { AuthGate } from '../../../core/services/auth-gate.service';
   selector: 'app-signin-modal',
   standalone: true,
   template: `
-    <dialog #dlg class="modal gate" aria-labelledby="gate-title" (close)="gate.open.set(false)" (click)="$event.target === dlg && dlg.close()">
+    <dialog #dlg class="modal gate" aria-labelledby="gate-title" (close)="gate.open.set(false)" (click)="$event.target === dlg ? dlg.close() : null">
       <div class="gate-body">
         <h2 id="gate-title">Sign in to continue</h2>
         <p>Sign in to open prompts and follow creators.</p>

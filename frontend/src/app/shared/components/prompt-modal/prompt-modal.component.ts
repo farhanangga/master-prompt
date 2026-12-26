@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Prompt } from '../../../core/data/prompt.data';
 import { Session } from '../../../core/services/session.service';
 import { Icon } from '../icon/icon.component';
+import { Comments } from '../comments/comments.component';
 import { Toast } from '../../../core/services/toast.service';
 
 import { PromptStore } from '../../../core/services/prompt-store.service';
@@ -12,7 +13,7 @@ import { PromptStore } from '../../../core/services/prompt-store.service';
 @Component({
   selector: 'app-prompt-modal',
   standalone: true,
-  imports: [Icon, RouterLink],
+  imports: [Icon, RouterLink, Comments],
   templateUrl: './prompt-modal.component.html',
 })
 export class PromptModal implements OnInit, AfterViewInit, OnDestroy {
@@ -27,8 +28,8 @@ export class PromptModal implements OnInit, AfterViewInit, OnDestroy {
     if (this.location.path() === postPath(this.prompt)) this.location.replaceState(this.back);
   }
   // kalau sudah berada di profil itu, cukup tutup modal
-  leave() {
-    const target = this.session.profileLink(this.prompt.author)[1];
+  leave() { this.closeIfCurrent(this.session.profileLink(this.prompt.author)[1]); }
+  closeIfCurrent(target: string) {
     if (this.back === '/' + target || (this.back === '/profile' && target === this.session.user().username)) this.dlg.nativeElement.close();
   }
   share() {
@@ -60,10 +61,9 @@ export class PromptModal implements OnInit, AfterViewInit, OnDestroy {
   }
   ngAfterViewInit() { this.dlg.nativeElement.showModal(); }
   session = inject(Session);
-  act(kind: 'copy' | 'saved' | 'liked' | 'other') {
+  act(kind: 'copy' | 'saved' | 'liked') {
     if (!this.session.loggedIn()) { this.router.navigateByUrl('/signin'); return; }
     if (kind === 'copy') navigator.clipboard?.writeText(this.prompt.text).then(() => this.note.set('Prompt copied.'));
-    else if (kind === 'other') this.note.set('Comments will work once the backend is connected.');
     else this.session.toggle(kind, this.prompt.id);
   }
   private store = inject(PromptStore);

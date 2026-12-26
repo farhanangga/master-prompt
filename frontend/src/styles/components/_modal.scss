@@ -15,6 +15,4 @@ html:has(dialog[open]) { overflow: hidden; }
   .meta { padding: 0 44px 0 0; }
   h2 { font: 800 1.6rem/1.15 $display; }
   pre { white-space: pre-wrap; background: var(--soft); padding: 14px; border-radius: 10px; font: .9rem/1.6 ui-monospace, monospace; }
-  .actions { display: flex; flex-wrap: wrap; gap: 8px; .btn { padding: 8px 14px; font-size: .85rem; } }
-  .comment { font-size: .85rem; border-bottom: 1px solid var(--line-soft); padding-bottom: 8px; }
-  form { display: flex; gap: 8px; input { flex: 1; min-width: 0; border: 1px solid var(--line-strong); border-radius: 99px; padding: 8px 16px; background: var(--surface); } } }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; .btn { padding: 8px 14px; font-size: .85rem; } } }
