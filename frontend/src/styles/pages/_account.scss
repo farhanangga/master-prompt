@@ -83,7 +83,7 @@ main.profile { width: min(1400px, 100% - 32px); margin-inline: auto; padding-bot
       > p { grid-column: 2 / -1; margin: 0; }
       .info, .numbers { justify-content: flex-start; max-width: none; }
       .numbers { margin-top: 6px; gap: 10px;
-        span { padding: 8px 16px; background: var(--soft); border-radius: 12px; }
+        > * { padding: 8px 16px; background: var(--soft); border-radius: 12px; }
         b { font: 800 1.15rem $display; margin-right: 2px; } } }
     .tabs { justify-content: flex-start; margin-top: 24px; }
   }
@@ -121,3 +121,6 @@ main.profile { width: min(1400px, 100% - 32px); margin-inline: auto; padding-bot
   input.code:not(.sr) { text-align: center; font-size: 1.6rem; font-weight: 700; letter-spacing: .5em; }
   .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
   .error { color: var(--danger); font-size: .9rem; &:empty { display: none; } } }
+
+.numbers > button { border: 0; background: none; padding: 0; cursor: pointer;
+  &:hover { text-decoration: underline; } }

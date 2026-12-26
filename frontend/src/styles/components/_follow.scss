@@ -1,0 +1,35 @@
+@use '../abstracts/variables' as *;
+
+// modal daftar followers dan following
+.follow-modal { width: min(440px, 100% - 24px); height: min(620px, 100dvh - 32px); margin: auto; padding: 0; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--surface); color: var(--text);
+  &::backdrop { background: rgba(0, 0, 0, .6); }
+  .follow-box { display: flex; flex-direction: column; height: 100%; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px;
+    h2 { font: 800 1.15rem $display; overflow-wrap: anywhere; } }
+  // tombol back hanya untuk HP, desktop memakai tombol X
+  header .back { display: none; }
+  .follow-tabs { display: flex; border-bottom: 1px solid var(--line);
+    button { flex: 1; border: 0; border-bottom: 3px solid transparent; background: none; padding: 10px; font-weight: 600; color: var(--muted); cursor: pointer;
+      &.active { color: var(--text); border-color: var(--ink); } } }
+  input { margin: 12px 16px; padding: 10px 16px; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--surface); }
+  ul { flex: 1; min-height: 0; overflow-y: auto; list-style: none; padding: 0 10px 12px; }
+  li { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 12px;
+    &:hover { background: var(--soft); }
+    &.none { justify-content: center; padding: 20px 6px; &:hover { background: none; } } }
+  a { display: flex; flex: 1; min-width: 0; align-items: center; gap: 10px; color: inherit;
+    i { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: var(--ink); color: var(--on-ink); font-style: normal; font-weight: 700;
+      img { width: 100%; height: 100%; object-fit: cover; } }
+    span { display: grid; min-width: 0; overflow-wrap: anywhere; font-size: .88rem; }
+    small { color: var(--muted); } }
+  li .btn { flex: none; padding: 6px 14px; font-size: .8rem; } }
+
+// HP: layar penuh seperti modal postingan
+@media (max-width: 560px) {
+  .follow-modal { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0;
+    // susunan header sama seperti halaman di Settings
+    header { flex: none; justify-content: flex-start; padding: 16px 16px 12px;
+      .close { display: none; }
+      .back { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; }
+      h2 { font-size: 1.35rem; min-width: 0; } }
+    ul { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); } }
+}

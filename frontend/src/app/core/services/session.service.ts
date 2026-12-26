@@ -1,5 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { RESERVED, User } from '../data/users';
+import { followKey } from '../data/people';
 import { hashPassword, randomSalt } from './password';
 
 export type { User };
@@ -112,7 +113,15 @@ export class Session {
     // postingan contoh milik akun demo, walaupun usernamenya sudah diganti
     return ['/', author === 'Raka' ? this.accounts()[DEMO_ID].user.username : author.toLowerCase()];
   }
-  update(data: Partial<User>) { this.change(a => ({ ...a, user: { ...a.user, ...data } })); }
+  update(data: Partial<User>) {
+    const old = this.user().username;
+    this.change(a => ({ ...a, user: { ...a.user, ...data } }));
+    // akun demo selalu di-follow dengan kunci 'Raka'
+    if (!data.username || data.username === old || this.account() === DEMO_ID) return;
+    const [from, to] = [followKey(old), followKey(data.username)];
+    for (const [id, a] of Object.entries(this.accounts()))
+      if (a.following.includes(from)) this.save(id, { ...a, following: a.following.map(x => x === from ? to : x) });
+  }
   follow(name: string) {
     this.change(a => ({ ...a, following: a.following.includes(name) ? a.following.filter(x => x !== name) : [...a.following, name] }));
   }
