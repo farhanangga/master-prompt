@@ -1,7 +1,8 @@
 import { Location, ViewportScroller } from '@angular/common';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { followKey, simList } from '../../core/data/people';
 import { MY_FOLLOWERS, authorInfo, findAuthor } from '../../core/data/users';
 import { AuthGate } from '../../core/services/auth-gate.service';
 import { PromptStore } from '../../core/services/prompt-store.service';
@@ -9,6 +10,7 @@ import { DEMO_ID, Session } from '../../core/services/session.service';
 import { Avatar } from '../../shared/components/avatar/avatar.component';
 import { Icon } from '../../shared/components/icon/icon.component';
 import { PromptCard } from '../../shared/components/prompt-card/prompt-card.component';
+import { FollowModal, FollowTab } from '../../shared/components/follow-modal/follow-modal.component';
 import { Infinite } from '../../shared/directives/infinite.directive';
 
 type Tab = 'posts' | 'saved' | 'liked';
@@ -16,7 +18,7 @@ type Tab = 'posts' | 'saved' | 'liked';
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [Infinite, RouterLink, Avatar, Icon, PromptCard],
+  imports: [FollowModal, Infinite, RouterLink, Avatar, Icon, PromptCard],
   templateUrl: './profile.page.html',
 })
 export class ProfilePage {
@@ -28,6 +30,9 @@ export class ProfilePage {
   tab = signal<Tab>('posts');
   limit = signal(12);
   copied = signal(false);
+  private router = inject(Router);
+  /** isi modal followers/following; null berarti tertutup */
+  people = signal<FollowTab | null>(null);
 
   private username = computed(() => this.params()?.get('username')?.toLowerCase() ?? '');
   // /profile, atau /username milik sendiri saat sudah login
@@ -41,17 +46,26 @@ export class ProfilePage {
     return name.charAt(0).toUpperCase() + name.slice(1);
   });
 
+  // daftar followers dan following; angkanya di profil dihitung dari daftar yang sama
+  network = computed<Record<FollowTab, string[]>>(() => {
+    const id = this.id();
+    const key = this.author();
+    if (!key) return { followers: [], following: [] };
+    // akun terdaftar yang benar-benar mem-follow profil ini
+    const real = Object.entries(this.session.accounts()).filter(([, a]) => a.following.includes(key))
+      .map(([account, a]) => account === DEMO_ID ? 'Raka' : followKey(a.user.username));
+    if (id) {
+      const simulated = id === DEMO_ID ? simList(0, MY_FOLLOWERS, '') : [];
+      return { followers: [...real, ...simulated], following: this.session.accounts()[id].following };
+    }
+    const info = authorInfo(key);
+    return { followers: [...real, ...simList(info.seed, info.followers, info.username)], following: simList(info.seed + 11, info.following, info.username) };
+  });
   user = computed(() => {
     const id = this.id();
-    if (id) {
-      const a = this.session.accounts()[id];
-      const followers = Object.values(this.session.accounts()).filter(x => x.following.includes(this.author()!)).length;
-      return { ...a.user, followers: followers + (id === DEMO_ID ? MY_FOLLOWERS : 0), following: a.following.length };
-    }
-    const name = this.author();
-    if (!name) return null;
-    const info = authorInfo(name);
-    return { ...info, followers: info.followers + (this.followed() ? 1 : 0) };
+    const key = this.author();
+    const info = id ? this.session.accounts()[id].user : key ? authorInfo(key) : null;
+    return info && { ...info, followers: this.network().followers.length, following: this.network().following.length };
   });
   followed = computed(() => this.session.loggedIn() && this.session.following().includes(this.author() ?? ''));
 
@@ -73,13 +87,17 @@ export class ProfilePage {
     const scroller = inject(ViewportScroller);
     effect(() => {
       this.username();
-      untracked(() => { this.tab.set('posts'); this.limit.set(12); scroller.scrollToPosition([0, 0]); });
+      untracked(() => { this.people.set(null); this.tab.set('posts'); this.limit.set(12); scroller.scrollToPosition([0, 0]); });
     });
   }
   open(t: Tab) { this.tab.set(t); this.limit.set(12); }
   follow() {
     if (!this.session.loggedIn()) { this.gate.open.set(true); return; }
     this.session.follow(this.author()!);
+  }
+  showPeople(tab: FollowTab) {
+    if (!this.session.loggedIn()) { this.router.navigateByUrl('/signin'); return; }
+    this.people.set(tab);
   }
   share() {
     const url = window.location.origin + this.location.prepareExternalUrl('/' + this.user()!.username);
