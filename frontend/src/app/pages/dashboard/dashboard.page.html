@@ -10,7 +10,7 @@
   <section class="hero compact">
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
     <h1>Hi, {{ session.user().name.split(' ')[0] }}</h1>
-    <p>What do you want to make today?</p>
+    <p>Copy a prompt and start creating</p>
     <div class="chips">
       @for (c of categories; track c) {
         <button class="chip glass" [class.active]="c === f().category" [attr.aria-pressed]="c === f().category" (click)="set('category', c)">{{ c }}</button>
