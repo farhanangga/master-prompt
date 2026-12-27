@@ -57,16 +57,24 @@ export class ProfilePage {
 
   lists = computed(() => {
     const id = this.id();
+    const account = id ? this.session.accounts()[id] : undefined;
     const posts = this.store.all().filter(p => id ? this.store.ownerOf(p) === id : p.author === this.author());
     return {
       // postingan buatan sendiri (terbaru dulu), lalu data contoh
       posts: [...posts.filter(p => p.created), ...posts.filter(p => !p.created).reverse()],
-      saved: this.store.all().filter(p => this.session.saved().includes(p.id)),
-      liked: this.store.all().filter(p => this.session.liked().includes(p.id)),
+      saved: this.store.all().filter(p => account?.saved.includes(p.id)),
+      liked: this.store.all().filter(p => account?.liked.includes(p.id)),
     };
   });
-  // Saved dan Liked hanya untuk pemilik akun
-  tabs = computed(() => this.own() ? [['posts', 'Posts'], ['saved', 'Saved'], ['liked', 'Liked']] as const : [['posts', 'Posts']] as const);
+  // Posts selalu tampil; Saved dan Liked untuk orang lain hanya kalau pemiliknya mengizinkan
+  tabs = computed(() => {
+    const id = this.id();
+    const account = id ? this.session.accounts()[id] : undefined;
+    const tabs: [Tab, string][] = [['posts', 'Posts']];
+    if (this.own() || account?.showSaved) tabs.push(['saved', 'Saved']);
+    if (this.own() || account?.showLiked) tabs.push(['liked', 'Liked']);
+    return tabs;
+  });
   total = computed(() => this.lists().posts.reduce((n, p) => n + p.likes, 0));
 
   constructor() {

@@ -11,7 +11,9 @@ const DEMO: User = {
   location: 'Bandung, Indonesia', website: 'kawangroup.example', joined: 'March 2026', photo: '',
 };
 
-export interface Account { user: User; saved: number[]; liked: number[]; following: string[]; email?: string; salt?: string; hash?: string; }
+export interface Account { user: User; saved: number[]; liked: number[]; following: string[]; email?: string; salt?: string; hash?: string;
+  /** kosong atau false: daftar hanya terlihat oleh pemilik akun */
+  showSaved?: boolean; showLiked?: boolean; }
 
 const SESSION = 'mp-session';
 const ACCOUNTS = 'mp-accounts';
@@ -30,6 +32,8 @@ export class Session {
   saved = computed(() => this.current().saved);
   liked = computed(() => this.current().liked);
   following = computed(() => this.current().following);
+  showSaved = computed(() => !!this.current().showSaved);
+  showLiked = computed(() => !!this.current().showLiked);
   /** kosong untuk akun demo */
   email = computed(() => this.emailOf(this.account()));
 
@@ -119,6 +123,8 @@ export class Session {
   toggle(list: 'saved' | 'liked', id: number) {
     this.change(a => ({ ...a, [list]: a[list].includes(id) ? a[list].filter(x => x !== id) : [...a[list], id] }));
   }
+
+  togglePrivacy(key: 'showSaved' | 'showLiked') { this.change(a => ({ ...a, [key]: !a[key] })); }
 
   private start(id: string) { this.account.set(id); this.loggedIn.set(true); this.persistSession(); }
   private change(fn: (a: Account) => Account) { this.save(this.account(), fn(this.current())); }
