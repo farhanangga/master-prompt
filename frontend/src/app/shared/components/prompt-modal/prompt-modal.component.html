@@ -23,11 +23,15 @@
         <span><app-icon name="eye" />{{ prompt.views }}</span>
       </div>
       <h2>{{ prompt.title }}</h2>
+      <p class="post-info"><b>{{ prompt.category }}</b><span>{{ prompt.tools.join(', ') }}</span><span>{{ prompt.language }}</span></p>
       @if (prompt.archived) { <span class="badge">Archived, only you can see this</span> }
       @if (prompt.description; as d) {
         <p class="desc">{{ fullDesc() ? d : cut(d, 160) }}</p>
         @if (cut(d, 160) !== d) { <button type="button" class="expand" [attr.aria-expanded]="fullDesc()" (click)="fullDesc.set(!fullDesc())">{{ fullDesc() ? 'Lebih sedikit' : 'Selengkapnya' }}</button> }
-      } @else { <p>A ready-to-use {{ prompt.category.toLowerCase() }} prompt. Replace the parts in square brackets to fit your needs.</p> }
+      } @else { <p>A ready-to-use {{ prompt.category === 'Other' ? '' : prompt.category.toLowerCase() }} prompt. Replace the parts in square brackets to fit your needs.</p> }
+      @if (prompt.tags?.length) {
+        <ul class="post-tags" aria-label="Tags">@for (tag of prompt.tags; track tag) { <li>#{{ tag }}</li> }</ul>
+      }
       <pre>{{ fullText() ? prompt.text : cut(prompt.text, 300) }}</pre>
       @if (cut(prompt.text, 300) !== prompt.text) { <button type="button" class="expand" [attr.aria-expanded]="fullText()" (click)="fullText.set(!fullText())">{{ fullText() ? 'Lebih sedikit' : 'Selengkapnya' }}</button> }
       @if (view() === 'guest') {

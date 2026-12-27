@@ -20,7 +20,7 @@ import { PromptStore } from '../../core/services/prompt-store.service';
 })
 export class SearchPage {
   private store = inject(PromptStore);
-  categories = CATEGORIES;
+  categories = [...CATEGORIES, 'Other'];
   category = signal('All');
   limit = signal(20);
   order = signal('new');

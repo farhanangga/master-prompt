@@ -24,7 +24,7 @@ export class ResultsPage {
   q = computed(() => this.params().get('q')?.trim() ?? '');
   tab = computed(() => this.params().get('tab') === 'accounts' ? 'accounts' : 'prompts');
   limit = signal(20);
-  categories = CATEGORIES;
+  categories = [...CATEGORIES, 'Other'];
   category = computed(() => this.params().get('cat') ?? 'All');
 
   prompts = computed(() => {
@@ -33,7 +33,7 @@ export class ResultsPage {
     const cat = this.category();
     return this.store.all()
       .filter(p => cat === 'All' || p.category === cat)
-      .filter(p => `${p.title} ${p.description ?? ''} ${p.text} ${p.author}`.toLowerCase().includes(q))
+      .filter(p => `${p.title} ${p.description ?? ''} ${p.text} ${p.author} ${p.tags?.join(' ') ?? ''}`.toLowerCase().includes(q))
       .sort((a, b) => b.id - a.id);
   });
 
