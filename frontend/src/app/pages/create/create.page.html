@@ -31,9 +31,20 @@
       <small class="muted">{{ description().length }}/300</small></label>
     <label>Prompt<textarea #p rows="7" maxlength="4000" required placeholder="Create a portrait of [subject] in golden hour light…" [value]="text()" (input)="text.set(p.value)"></textarea>
       <small class="muted">Put parts others should change in [brackets]. {{ text().length }}/4000</small></label>
-    <fieldset><legend>Category</legend>
+    <fieldset><legend>Prompt type (pick one)</legend>
       @for (c of categories; track c) { <button type="button" class="chip" [class.active]="category() === c" [attr.aria-pressed]="category() === c" (click)="category.set(c)">{{ c }}</button> }
     </fieldset>
+    <div class="tag-field">
+      <div class="tag-head"><label for="tag-input">Tags (optional)</label><small class="muted" aria-live="polite">{{ tags().length }}/{{ maxTags }}</small></div>
+      <div class="tag-box" (click)="tagInput.focus()">
+        @for (tag of tags(); track tag) {
+          <span class="tag">#{{ tag }}<button type="button" [attr.aria-label]="'Remove tag ' + tag" (click)="removeTag(tag)">×</button></span>
+        }
+        <input #tagInput id="tag-input" enterkeyhint="done" autocomplete="off" [hidden]="tags().length >= maxTags" [placeholder]="tags().length ? 'Add another' : 'portrait, cinematic, studio'"
+          [value]="draft()" (input)="typeTag(tagInput)" (keydown)="tagKey($event)" (blur)="addTags(draft())">
+      </div>
+      <small class="muted">{{ tags().length >= maxTags ? 'Maximum reached. Remove one to add another.' : 'Press Enter or type a comma to add a tag.' }}</small>
+    </div>
     <fieldset><legend>AI tool (bisa lebih dari satu)</legend>
       @for (c of tools; track c) { <button type="button" class="chip" [class.active]="selected().includes(c)" [attr.aria-pressed]="selected().includes(c)" (click)="toggleTool(c)">{{ c }}</button> }
     </fieldset>

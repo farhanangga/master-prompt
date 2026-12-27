@@ -27,7 +27,7 @@ export class CreatePage {
   private store = inject(PromptStore);
   private router = inject(Router);
 
-  categories = CATEGORIES.slice(1);
+  categories = [...CATEGORIES.slice(1), 'Other'];
   tools = ['ChatGPT', 'Claude', 'Gemini'];
   languages = ['English', 'Indonesian'];
 
@@ -39,6 +39,26 @@ export class CreatePage {
   // minimal satu tool tetap terpilih
   toggleTool(t: string) {
     this.selected.update(l => !l.includes(t) ? this.tools.filter(x => x === t || l.includes(x)) : l.length > 1 ? l.filter(x => x !== t) : l);
+  }
+  tags = signal<string[]>([]);
+  draft = signal('');
+  readonly maxTags = 5;
+  // koma memisahkan tag; tanda # dan duplikat (beda huruf besar/kecil) dibuang
+  addTags(value: string) {
+    this.tags.update(list => value.split(',').reduce((all, part) => {
+      const tag = part.replace(/#/g, '').trim().replace(/\s+/g, ' ').slice(0, 24);
+      return tag && all.length < this.maxTags && !all.some(x => x.toLowerCase() === tag.toLowerCase()) ? [...all, tag] : all;
+    }, list));
+    this.draft.set('');
+  }
+  typeTag(input: HTMLInputElement) {
+    if (!input.value.includes(',')) { this.draft.set(input.value); return; }
+    this.addTags(input.value); input.value = '';
+  }
+  removeTag(tag: string) { this.tags.update(list => list.filter(x => x !== tag)); }
+  tagKey(e: KeyboardEvent) {
+    if (e.key === 'Enter') { e.preventDefault(); this.addTags(this.draft()); }
+    else if (e.key === 'Backspace' && !this.draft()) this.tags.update(list => list.slice(0, -1));
   }
   language = signal('English');
   image = signal('');
@@ -57,11 +77,12 @@ export class CreatePage {
     if (this.id && !p) this.router.navigateByUrl('/profile', { replaceUrl: true });
     if (!p) return;
     this.title.set(p.title); this.description.set(p.description ?? ''); this.text.set(p.text);
-    this.category.set(p.category); this.selected.set(p.tools); this.language.set(p.language); this.image.set(p.image); this.view.set(p.view ?? CENTER);
+    this.category.set(p.category); this.tags.set(p.tags ?? []); this.selected.set(p.tools); this.language.set(p.language); this.image.set(p.image); this.view.set(p.view ?? CENTER);
   }
   changed() {
     const p = this.editing!;
     return this.title() !== p.title || this.description() !== (p.description ?? '') || this.text() !== p.text || this.category() !== p.category
+      || this.tags().join() !== (p.tags ?? []).join() || !!this.draft().trim()
       || this.selected().join() !== p.tools.join() || this.language() !== p.language || this.image() !== p.image
       || JSON.stringify(this.view()) !== JSON.stringify(p.view ?? CENTER);
   }
@@ -135,7 +156,8 @@ export class CreatePage {
       this.error.set(this.busy() ? 'The image is still processing.' : `Add ${missing.join(', ')} to publish.`);
       return;
     }
-    const fields = { title, description: this.description().trim(), text, image: this.image(), view: this.view(), category: this.category(), tools: this.selected(), language: this.language() };
+    this.addTags(this.draft()); // tag yang belum di-Enter tetap ikut
+    const fields = { tags: this.tags(), title, description: this.description().trim(), text, image: this.image(), view: this.view(), category: this.category(), tools: this.selected(), language: this.language() };
     if (this.editing) {
       if (!this.store.update(this.editing.id, fields)) { this.error.set('Browser storage is full. Delete an older post, then save again.'); return; }
       this.toast.show('Changes saved');
@@ -146,7 +168,7 @@ export class CreatePage {
     const name = this.session.user().username, id = Date.now();
     const author = name.charAt(0).toUpperCase() + name.slice(1);
     const saved = this.store.add({
-      id, created: id, owner: this.session.account(), title, description: this.description().trim(), text, author, image: this.image(), view: this.view(),
+      id, created: id, tags: this.tags(), owner: this.session.account(), title, description: this.description().trim(), text, author, image: this.image(), view: this.view(),
       category: this.category(), tools: this.selected(), language: this.language(), likes: 0, views: '0', days: 0,
     });
     if (saved) this.router.navigate(['/dashboard', author.toLowerCase(), id]);

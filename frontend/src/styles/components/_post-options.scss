@@ -40,3 +40,9 @@
   img { width: 40px; height: 40px; }
   p { color: var(--text); font-weight: 600; }
   small { display: block; font-weight: 400; } }
+
+// Jenis prompt dan tag di modal
+.modal-body .post-info { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; font-size: .8rem; color: var(--muted);
+  b { padding: 4px 12px; border-radius: 99px; background: var(--ink); color: var(--on-ink); } }
+.modal-body .post-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none;
+  li { max-width: 100%; padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; font-size: .8rem; font-weight: 600; overflow-wrap: anywhere; } }

@@ -24,7 +24,7 @@ import { RouterLink } from '@angular/router';
 export class DashboardPage {
   private store = inject(PromptStore);
   session = inject(Session);
-  categories = CATEGORIES;
+  categories = [...CATEGORIES, 'Other'];
   selects = [
     { key: 'tool', label: 'AI tool', options: [{ value: '', label: 'All tools' }, { value: 'ChatGPT', label: 'ChatGPT' }, { value: 'Claude', label: 'Claude' }, { value: 'Gemini', label: 'Gemini' }] },
     { key: 'language', label: 'Language', options: [{ value: '', label: 'All languages' }, { value: 'English', label: 'English' }, { value: 'Indonesian', label: 'Indonesian' }] },

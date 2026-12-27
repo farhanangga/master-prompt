@@ -6,6 +6,11 @@
     <li><a routerLink="/settings/email">Email<small>{{ session.email() || 'Not set' }}</small></a></li>
     <li><a routerLink="/profile">My profile<small>Posts, saved and liked</small></a></li>
   </ul>
+  <h2>Privacy</h2>
+  <ul>
+    <li><button type="button" role="switch" [attr.aria-checked]="session.showSaved()" (click)="session.togglePrivacy('showSaved')">Show saved posts<small>{{ session.showSaved() ? 'Visible to everyone' : 'Only you' }}</small></button></li>
+    <li><button type="button" role="switch" [attr.aria-checked]="session.showLiked()" (click)="session.togglePrivacy('showLiked')">Show liked posts<small>{{ session.showLiked() ? 'Visible to everyone' : 'Only you' }}</small></button></li>
+  </ul>
   <h2>Appearance</h2>
   <ul>
     <li><a routerLink="/settings/appearance">Dark mode<small>{{ theme.dark() ? 'On' : 'Off' }}</small></a></li>
