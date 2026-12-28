@@ -89,7 +89,7 @@ export class ProfilePage {
     if (this.own() || account?.showLiked) tabs.push(['liked', 'Liked']);
     return tabs;
   });
-  total = computed(() => this.lists().posts.reduce((n, p) => n + p.likes, 0));
+  total = computed(() => this.lists().posts.reduce((n, p) => n + this.store.likes(p), 0));
 
   constructor() {
     const scroller = inject(ViewportScroller);

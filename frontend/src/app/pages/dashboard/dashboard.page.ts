@@ -43,13 +43,13 @@ export class DashboardPage {
     return this.store.all().filter(p =>
       (f.category === 'All' || p.category === f.category) &&
       (!f.tool || p.tools.includes(f.tool)) && (!f.language || p.language === f.language) &&
-      (!f.period || p.days <= +f.period) && p.likes >= +f.likes && (!mine || mine.includes(p.id)))
+      (!f.period || p.days <= +f.period) && this.store.likes(p) >= +f.likes && (!mine || mine.includes(p.id)))
       .sort((a, b) => b.id - a.id);
   });
-  people = AUTHORS.slice(1).map(name => {
+  people = computed(() => AUTHORS.slice(1).map(name => {
     const own = PROMPTS.filter(p => p.author === name);
-    return { name, count: own.length, likes: own.reduce((n, p) => n + p.likes, 0) };
-  }).sort((a, b) => b.likes - a.likes).slice(0, 5);
+    return { name, count: own.length, likes: own.reduce((n, p) => n + this.store.likes(p), 0) };
+  }).sort((a, b) => b.likes - a.likes).slice(0, 5));
   pick = [...PROMPTS].filter(p => p.author !== 'Raka').sort((a, b) => b.likes - a.likes)[0];
   set(key: string, value: string) { this.f.update(f => ({ ...f, [key]: value })); this.limit.set(20); }
   value(key: string) { return this.f()[key as keyof typeof this.empty]; }

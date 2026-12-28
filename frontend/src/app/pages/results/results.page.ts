@@ -44,7 +44,7 @@ export class ResultsPage {
     for (const p of this.store.all()) {
       if (!p.author.toLowerCase().includes(q)) continue;
       const a = map.get(p.author) ?? { name: p.author, count: 0, likes: 0 };
-      a.count++; a.likes += p.likes;
+      a.count++; a.likes += this.store.likes(p);
       map.set(p.author, a);
     }
     // akun terdaftar yang belum punya postingan juga bisa dicari

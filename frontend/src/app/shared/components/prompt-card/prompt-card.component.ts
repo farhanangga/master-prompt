@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Prompt } from '../../../core/data/prompt.data';
 import { Session } from '../../../core/services/session.service';
 import { AuthGate } from '../../../core/services/auth-gate.service';
+import { PromptStore } from '../../../core/services/prompt-store.service';
 import { Icon } from '../icon/icon.component';
 import { PromptModal } from '../prompt-modal/prompt-modal.component';
 
@@ -19,6 +20,7 @@ export class PromptCard {
   open = signal(false);
   @Input() eager = false;
   session = inject(Session);
+  store = inject(PromptStore);
   // di profil publik, tamu diminta sign in dulu
   @Input() gated = false;
   private gate = inject(AuthGate);
