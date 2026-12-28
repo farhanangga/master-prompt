@@ -11,7 +11,7 @@ import { PageBar } from '../../shared/components/page-bar/page-bar.component';
     <main class="settings">
       <app-page-bar heading="Dark mode" fallback="/settings" />
       <fieldset class="themes">
-        <legend>Choose how Master Prompt looks</legend>
+        <legend>Choose how Prompt Master looks</legend>
         @for (o of options; track o.label) {
           <label>
             <span class="preview" [class.night]="o.dark" aria-hidden="true"><i></i><i></i><i></i></span>
