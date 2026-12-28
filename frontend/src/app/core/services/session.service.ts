@@ -113,6 +113,13 @@ export class Session {
   signInDemo() { this.start(DEMO_ID); }
   logout() { this.loggedIn.set(false); this.persistSession(); }
 
+  /** foto profil penulis; kosong kalau belum punya (tampilkan huruf awal) */
+  photoOf(author: string) {
+    // 'Raka' = akun demo, walaupun usernamenya sudah diganti
+    const account = author === 'Raka' ? this.accounts()[DEMO_ID] : this.findByUsername(author.toLowerCase())?.[1];
+    return account?.user.photo ?? '';
+  }
+
   profileLink(author: string) {
     // postingan contoh milik akun demo, walaupun usernamenya sudah diganti
     return ['/', author === 'Raka' ? this.accounts()[DEMO_ID].user.username : author.toLowerCase()];

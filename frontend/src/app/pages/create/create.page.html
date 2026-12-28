@@ -18,7 +18,7 @@
       </label>
       @if (image()) { <button type="button" class="ico" aria-label="Remove image" title="Remove image" (click)="clear()"><app-icon name="close" /></button> }
     </div>
-    <div class="meta"><i>{{ session.user().username.charAt(0).toUpperCase() }}</i><b>{{ session.user().username }}</b><span>{{ category() }}</span><span>{{ selected().join(', ') }}</span></div>
+    <div class="meta"><i>@if (session.user().photo) { <img [src]="session.user().photo" alt=""> } @else { {{ session.user().username.charAt(0).toUpperCase() }} }</i><b>{{ session.user().username }}</b><span>{{ category() }}</span><span>{{ selected().join(', ') }}</span></div>
   </div>
 
   <form novalidate (submit)="publish($event)">

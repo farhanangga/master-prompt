@@ -30,7 +30,7 @@
       @for (u of accounts(); track u.name) {
         <li>
           <a class="person" [routerLink]="session.profileLink(u.name)">
-            <i>{{ u.name[0] }}</i><span><b>{{ u.name }}</b><small>{{ u.count }} prompts, {{ u.likes }} likes</small></span>
+            <i>@if (session.photoOf(u.name); as photo) { <img [src]="photo" alt=""> } @else { {{ u.name[0] }} }</i><span><b>{{ u.name }}</b><small>{{ u.count }} prompts, {{ u.likes }} likes</small></span>
           </a>
           <button class="btn follow" [class.ghost]="session.following().includes(u.name)" [attr.aria-pressed]="session.following().includes(u.name)" (click)="follow(u.name)">{{ session.following().includes(u.name) ? 'Following' : 'Follow' }}</button>
         </li>
