@@ -1,5 +1,5 @@
 // Semua warna yang berubah antara light dan dark mode ada di sini.
-// Class .dark hanya dipasang saat user sudah login (lihat core/services/theme.service.ts).
+// Class .dark dipasang sesuai tema browser atau pilihan manual (lihat core/services/theme.service.ts).
 :root {
   color-scheme: light;
   --bg: #fff; --surface: #fff; --soft: #f4f4f4; --media: #eee;
@@ -20,5 +20,5 @@
   --badge-bg: #3d3310; --badge-text: #ffe08a; --ok-bg: #123524; --ok-text: #7ee2ab; --mention: #8ab4ff; --toast: #2e343f;
 
   // logo bergambar gelap diberi alas putih supaya tetap terlihat
-  .side .logo img, .topbar .brand img, .modal-top .brand img, .about-mini .card img { background: #fff; border-radius: 8px; padding: 3px; }
+  .nav .logo img, .side .logo img, .topbar .brand img, .modal-top .brand img, .about-mini .card img { background: #fff; border-radius: 8px; padding: 3px; }
 }

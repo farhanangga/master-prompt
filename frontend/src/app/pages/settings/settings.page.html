@@ -13,7 +13,7 @@
   </ul>
   <h2>Appearance</h2>
   <ul>
-    <li><a routerLink="/settings/appearance">Dark mode<small>{{ theme.dark() ? 'On' : 'Off' }}</small></a></li>
+    <li><a routerLink="/settings/appearance">Dark mode<small>{{ { system: 'System', light: 'Off', dark: 'On' }[theme.mode()] }}</small></a></li>
   </ul>
   <h2>Your content</h2>
   <ul>

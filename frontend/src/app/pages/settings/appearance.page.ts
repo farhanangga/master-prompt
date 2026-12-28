@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { Session } from '../../core/services/session.service';
-import { Theme } from '../../core/services/theme.service';
+import { Theme, ThemeMode } from '../../core/services/theme.service';
 import { PageBar } from '../../shared/components/page-bar/page-bar.component';
 
 @Component({
@@ -14,20 +14,22 @@ import { PageBar } from '../../shared/components/page-bar/page-bar.component';
         <legend>Choose how Prompt Master looks</legend>
         @for (o of options; track o.label) {
           <label>
-            <span class="preview" [class.night]="o.dark" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="preview" [class.night]="o.value === 'dark'" [class.auto]="o.value === 'system'" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="choice">
-              <input type="radio" name="theme" [checked]="theme.dark() === o.dark" (change)="theme.set(o.dark)">
+              <input type="radio" name="theme" [checked]="theme.mode() === o.value" (change)="theme.set(o.value)">
               {{ o.label }}
             </span>
           </label>
         }
       </fieldset>
-      <p class="muted">Saved for {{ session.email() || 'this account' }} on this browser. Pages shown before you sign in always stay light.</p>
+      <p class="muted">Saved for {{ session.email() || 'this account' }} on this browser. System follows your browser theme, as do pages shown before you sign in.</p>
     </main>
   `,
 })
 export class AppearancePage {
   theme = inject(Theme);
   session = inject(Session);
-  options = [{ label: 'Light', dark: false }, { label: 'Dark', dark: true }];
+  options: { label: string; value: ThemeMode }[] = [
+    { label: 'System', value: 'system' }, { label: 'Light', value: 'light' }, { label: 'Dark', value: 'dark' },
+  ];
 }
