@@ -41,7 +41,7 @@
       .numbers { justify-content: space-around; padding: 8px; background: var(--soft); border-radius: 12px; font-size: .8rem;
         b { font: 800 1.1rem 'Bricolage Grotesque', sans-serif; } }
       .profile-actions > :not(.share) { flex: 1; text-align: center; justify-content: center; } }
-    .numbers span { display: grid; justify-items: center; }
+    .numbers > * { display: grid; justify-items: center; }
     .tabs { margin: 10px 0; button { padding-block: 10px; } } }
 }
 
