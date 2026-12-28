@@ -96,7 +96,7 @@ main.profile { width: min(1400px, 100% - 32px); margin-inline: auto; padding-bot
 }
 
 // Settings > Dark mode
-.themes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; border: 0; margin-bottom: 16px;
+.themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; border: 0; margin-bottom: 16px;
   legend { font-weight: 700; margin-bottom: 12px; }
   label { display: grid; gap: 10px; padding: 10px; border: 2px solid var(--line); border-radius: 16px; cursor: pointer;
     &:has(input:checked) { border-color: var(--ink); }
@@ -109,7 +109,10 @@ main.profile { width: min(1400px, 100% - 32px); margin-inline: auto; padding-bot
     i:first-child { grid-column: 1 / -1; width: 60%; background: #000; }
     &.night { background: #101216; border-color: #3b414d;
       i { background: #2a2f38; }
-      i:first-child { background: #eceef2; } } } }
+      i:first-child { background: #eceef2; } }
+    // setengah terang, setengah gelap
+    &.auto { background: linear-gradient(105deg, #fff 50%, #101216 50%); border-color: #888;
+      i { background: #888; } } } }
 
 // Settings > Email
 .email-card { display: grid; justify-items: start; gap: 8px; padding: 20px; border: 1px solid var(--line); border-radius: 14px;

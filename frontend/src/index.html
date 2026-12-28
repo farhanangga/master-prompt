@@ -9,7 +9,9 @@
   <script>
     try {
       const s = JSON.parse(localStorage.getItem('mp-session'));
-      if (s?.loggedIn && JSON.parse(localStorage.getItem('mp-theme') || '{}')[s.account || 'demo']) document.documentElement.classList.add('dark');
+      const p = s?.loggedIn ? JSON.parse(localStorage.getItem('mp-theme') || '{}')[s.account || 'demo'] : undefined;
+      const dark = p === true || p === 'dark' || ((p === undefined || p === 'system') && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
     } catch {}
   </script>
 </head>
