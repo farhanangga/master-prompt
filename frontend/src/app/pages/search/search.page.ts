@@ -36,7 +36,7 @@ export class SearchPage {
   results = computed(() => {
     return this.store.all().filter(p =>
       this.category() === 'All' || p.category === this.category())
-      .sort((a, b) => this.order() === 'likes' ? b.likes - a.likes
+      .sort((a, b) => this.order() === 'likes' ? this.store.likes(b) - this.store.likes(a)
         : this.order() === 'views' ? parseFloat(b.views) - parseFloat(a.views) : b.id - a.id);
   });
 

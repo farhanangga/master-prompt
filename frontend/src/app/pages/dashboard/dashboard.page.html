@@ -37,7 +37,7 @@
   <ng-template #accounts>
     <h2>Maybe you know this</h2>
     <ul>
-      @for (u of people; track u.name) {
+      @for (u of people(); track u.name) {
         <li>
           <a class="person" [routerLink]="session.profileLink(u.name)">
             <i>@if (session.photoOf(u.name); as photo) { <img [src]="photo" alt=""> } @else { {{ u.name[0] }} }</i><span><b>{{ u.name }}</b><small>{{ u.count }} prompts, {{ u.likes }} likes</small></span>

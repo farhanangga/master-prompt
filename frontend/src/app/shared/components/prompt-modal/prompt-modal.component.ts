@@ -66,7 +66,7 @@ export class PromptModal implements OnInit, AfterViewInit, OnDestroy {
     if (kind === 'copy') navigator.clipboard?.writeText(this.prompt.text).then(() => this.note.set('Prompt copied.'));
     else this.session.toggle(kind, this.prompt.id);
   }
-  private store = inject(PromptStore);
+  store = inject(PromptStore);
   private toast = inject(Toast);
   @ViewChild('opts') opts!: ElementRef<HTMLDialogElement>;
   confirming = signal(false);

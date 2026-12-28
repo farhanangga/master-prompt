@@ -25,6 +25,9 @@ export class PromptStore {
     const name = this.session.accounts()[this.ownerOf(p) ?? '']?.user.username;
     return name ? { ...p, author: name.charAt(0).toUpperCase() + name.slice(1) } : p;
   }
+  /** jumlah like: angka awal postingan + akun di browser ini yang menyukainya */
+  likes(p: Prompt) { return p.likes + Object.values(this.session.accounts()).filter(a => a.liked.includes(p.id)).length; }
+
   /** false kalau penyimpanan browser penuh atau diblokir */
   add(p: Prompt) { return this.write([p, ...this.own()]); }
   update(id: number, patch: Partial<Prompt>) {
