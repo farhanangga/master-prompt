@@ -23,6 +23,7 @@ export class PromptModal implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit() {
     this.back = this.location.path();
     this.location.replaceState(postPath(this.prompt));
+    this.store.addView(this.prompt);
   }
   ngOnDestroy() {
     if (this.location.path() === postPath(this.prompt)) this.location.replaceState(this.back);

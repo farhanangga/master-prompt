@@ -1,4 +1,4 @@
-import { Component, inject, computed, signal } from '@angular/core';
+import { Component, inject, computed, signal, untracked } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CATEGORIES } from '../../core/data/prompt.data';
 import { PromptCard } from '../../shared/components/prompt-card/prompt-card.component';
@@ -36,8 +36,8 @@ export class SearchPage {
   results = computed(() => {
     return this.store.all().filter(p =>
       this.category() === 'All' || p.category === this.category())
-      .sort((a, b) => this.order() === 'likes' ? this.store.likes(b) - this.store.likes(a)
-        : this.order() === 'views' ? parseFloat(b.views) - parseFloat(a.views) : b.id - a.id);
+      .sort((a, b) => this.order() === 'likes' ? untracked(() => this.store.likes(b) - this.store.likes(a))
+        : this.order() === 'views' ? untracked(() => this.store.views(b) - this.store.views(a)) : b.id - a.id);
   });
 
   pick(c: string) { this.category.set(c); this.limit.set(20); }
