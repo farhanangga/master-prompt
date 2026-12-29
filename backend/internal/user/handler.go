@@ -2,6 +2,7 @@
 package user
 
 import (
+	"context"
 	"net/http"
 	"strings"
 	"time"
@@ -14,7 +15,10 @@ import (
 	"master-prompt/backend/internal/upload"
 )
 
-type Handler struct{ DB *pgxpool.Pool }
+type Handler struct {
+	DB  *pgxpool.Pool
+	Dir string // folder upload
+}
 
 type Profile struct {
 	ID          int64  `json:"id"`
@@ -71,6 +75,11 @@ func (h Handler) UpdateMe(w http.ResponseWriter, r *http.Request) {
 	if !httpx.Decode(w, r, &in) {
 		return
 	}
+	var old string
+	if err := h.DB.QueryRow(r.Context(), `SELECT photo FROM users WHERE id=$1`, auth.UserID(r)).Scan(&old); err != nil {
+		httpx.Fail(w, err)
+		return
+	}
 	long := func(s *string, n int) bool { return s != nil && utf8.RuneCountInString(*s) > n }
 	switch {
 	case in.Name != nil && strings.TrimSpace(*in.Name) == "", long(in.Name, 60), long(in.Bio, 160), long(in.Location, 80), long(in.Website, 200):
@@ -79,7 +88,7 @@ func (h Handler) UpdateMe(w http.ResponseWriter, r *http.Request) {
 	case in.Username != nil && !auth.ValidUsername(*in.Username):
 		httpx.Error(w, 400, "This username is not available.")
 		return
-	case in.Photo != nil && *in.Photo != "" && !upload.Valid(*in.Photo):
+	case in.Photo != nil && *in.Photo != "" && *in.Photo != old && !upload.NewUpload(h.Dir, *in.Photo):
 		httpx.Error(w, 400, "Upload the photo first.")
 		return
 	}
@@ -95,7 +104,32 @@ func (h Handler) UpdateMe(w http.ResponseWriter, r *http.Request) {
 		httpx.Fail(w, err)
 		return
 	}
+	if err := h.namePhoto(r.Context(), auth.UserID(r), old); err != nil {
+		httpx.Fail(w, err)
+		return
+	}
 	h.Me(w, r)
+}
+
+// namePhoto memberi foto profil nama {idUser}-{username}.jpg, termasuk saat username berubah.
+func (h Handler) namePhoto(ctx context.Context, id int64, old string) error {
+	var username, photo string
+	if err := h.DB.QueryRow(ctx, `SELECT username,photo FROM users WHERE id=$1`, id).Scan(&username, &photo); err != nil {
+		return err
+	}
+	if photo == "" {
+		upload.Remove(h.Dir, old)
+		return nil
+	}
+	next, cleanup, err := upload.Place(h.Dir, photo, old, "profiles", upload.Name(id, username))
+	if err != nil {
+		return err
+	}
+	if _, err := h.DB.Exec(ctx, `UPDATE users SET photo=$2 WHERE id=$1`, id, next); err != nil {
+		return err
+	}
+	cleanup()
+	return nil
 }
 
 // Follow: PUT mengikuti, DELETE berhenti mengikuti.

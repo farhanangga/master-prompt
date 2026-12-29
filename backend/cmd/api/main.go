@@ -33,8 +33,8 @@ func main() {
 	}
 
 	a := &auth.Handler{DB: db, Mail: mailer.New(cfg), Secure: cfg.Production}
-	u := user.Handler{DB: db}
-	p := post.Handler{DB: db}
+	u := user.Handler{DB: db, Dir: cfg.UploadDir}
+	p := post.Handler{DB: db, Dir: cfg.UploadDir}
 	c := comment.Handler{DB: db}
 	up := upload.Handler{Dir: cfg.UploadDir}
 	limit, need := limiter(), auth.Required
@@ -49,6 +49,7 @@ func main() {
 	m.HandleFunc("POST /api/auth/login", limit(a.Login))
 	m.HandleFunc("POST /api/auth/reset-password", limit(a.ResetPassword))
 	m.HandleFunc("POST /api/auth/change-email", limit(need(a.ChangeEmail)))
+	m.HandleFunc("POST /api/auth/change-password", limit(need(a.ChangePassword)))
 	m.HandleFunc("POST /api/auth/logout", a.Logout)
 
 	m.HandleFunc("GET /api/me", need(u.Me))
@@ -77,6 +78,7 @@ func main() {
 
 	m.HandleFunc("POST /api/uploads", need(up.Save))
 	m.HandleFunc("GET /api/uploads/{name}", up.Serve)
+	m.HandleFunc("GET /api/uploads/{kind}/{name}", up.Serve)
 
 	server := &http.Server{
 		Addr:         ":" + cfg.Port,

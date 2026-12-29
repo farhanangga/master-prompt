@@ -97,6 +97,9 @@ export class Session {
     if (!error) this.change(a => ({ ...a, email }));
     return { status, error };
   }
+  async changePassword(current: string, password: string) {
+    return (await api('/auth/change-password', 'POST', { current, password })).error;
+  }
   /** ambil akun yang sedang masuk lalu mulai sesi */
   private async open() {
     const { data, error } = await api<Me>('/me');
@@ -168,9 +171,10 @@ export class Session {
         if (up.error) return up.error;
         patch.photo = up.data.url;
       }
-      const { error } = await api('/me', 'PATCH', patch);
+      const { data: me, error } = await api<Me>('/me', 'PATCH', patch);
       if (error) return error;
-      data = patch;
+      // server memberi nama file tetap, juga saat username berubah
+      data = { ...patch, photo: me.photo };
     }
     const old = this.user().username;
     this.change(a => ({ ...a, user: { ...a.user, ...data } }));

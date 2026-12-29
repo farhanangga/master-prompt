@@ -7,7 +7,7 @@ Butuh Go 1.23+ dan PostgreSQL (atau Docker Desktop).
     docker compose up -d        # lewati jika PostgreSQL sudah terpasang
     copy .env.example .env      # sesuaikan DATABASE_URL bila perlu
     go mod tidy
-    go run ./cmd/api
+    go run .
 
 Tanpa Docker: buat database `masterprompt`, lalu isi DATABASE_URL di `.env`.
 Tabel dibuat otomatis. Cek http://localhost:8080/api/health
@@ -28,6 +28,7 @@ Kode verifikasi tampil di terminal backend selama SMTP_HOST kosong.
 | POST /auth/logout | |
 | POST /auth/reset-password | email, password, code |
 | POST /auth/change-email | email, password, code |
+| POST /auth/change-password | current, password |
 | GET, PATCH /me | name, username, bio, location, website, photo, showSaved, showLiked |
 | GET /users/{username} | juga /followers dan /following (?offset=) |
 | PUT, DELETE /users/{username}/follow | |
@@ -37,7 +38,11 @@ Kode verifikasi tampil di terminal backend selama SMTP_HOST kosong.
 | POST /posts/{id}/view | |
 | GET, POST /posts/{id}/comments | text, parent |
 | DELETE /comments/{id} | |
-| POST /uploads | multipart, field `file`; hasil `url` untuk image/photo |
+| POST /uploads | multipart, field `file` (JPG); hasil `url` untuk image/photo |
+
+## Nama file gambar
+`uploads/posts/{idPost}-{judul}.jpg` dan `uploads/profiles/{idUser}-{username}.jpg`.
+Untuk mengubah gambar lama ke aturan ini (sekali saja): `go run ./cmd/rename-images`
 
 ## Sebelum production
 - Set APP_ENV=production (cookie Secure), isi SMTP, dan ALLOWED_ORIGINS dengan domain Anda. Wajib HTTPS.

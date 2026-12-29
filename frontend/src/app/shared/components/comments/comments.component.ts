@@ -98,6 +98,21 @@ export class Comments implements OnInit {
     return Math.floor(min / 10080) + 'w';
   }
 
+  // ID komentar yang sedang menunggu konfirmasi hapus
+  confirming = signal('');
+  deleteError = signal('');
+  mine(c: Comment) {
+    if (!this.session.loggedIn()) return false;
+    return this.session.live() ? c.by.toLowerCase() === this.session.user().username : c.by === this.session.account();
+  }
+  async remove(c: Comment) {
+    const error = await this.store.remove(c.id);
+    this.deleteError.set(error);
+    if (error) return;
+    this.confirming.set('');
+    if (this.replyTo()?.root === c.id) this.cancelReply();
+  }
+
   toggle(id: string) { this.opened.update(l => l.includes(id) ? l.filter(x => x !== id) : [...l, id]); }
 
   reply(root: string, by: string) {

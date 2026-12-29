@@ -273,3 +273,43 @@ func (h *Handler) ChangeEmail(w http.ResponseWriter, r *http.Request) {
 	}
 	httpx.JSON(w, 200, map[string]bool{"ok": true})
 }
+
+// ChangePassword mengganti password pengguna yang sedang masuk.
+func (h *Handler) ChangePassword(w http.ResponseWriter, r *http.Request) {
+	var in struct{ Current, Password string }
+	if !httpx.Decode(w, r, &in) {
+		return
+	}
+	id := UserID(r)
+	var old, username string
+	if err := h.DB.QueryRow(r.Context(), `SELECT password_hash,username FROM users WHERE id=$1`, id).Scan(&old, &username); err != nil {
+		httpx.Fail(w, err)
+		return
+	}
+	switch {
+	case bcrypt.CompareHashAndPassword([]byte(old), []byte(in.Current)) != nil:
+		httpx.Error(w, 403, "Current password is incorrect.")
+		return
+	case !validPassword(in.Password, username):
+		httpx.Error(w, 400, weak)
+		return
+	case in.Password == in.Current:
+		httpx.Error(w, 400, "Choose a password different from your current one.")
+		return
+	}
+	pw, err := bcrypt.GenerateFromPassword([]byte(in.Password), bcrypt.DefaultCost)
+	if err == nil {
+		_, err = h.DB.Exec(r.Context(), `UPDATE users SET password_hash=$1 WHERE id=$2`, string(pw), id)
+	}
+	if err == nil { // keluarkan perangkat lain; perangkat ini diberi sesi baru
+		_, err = h.DB.Exec(r.Context(), `DELETE FROM sessions WHERE user_id=$1`, id)
+	}
+	if err == nil {
+		err = h.start(w, r, id)
+	}
+	if err != nil {
+		httpx.Fail(w, err)
+		return
+	}
+	httpx.JSON(w, 200, map[string]bool{"ok": true})
+}

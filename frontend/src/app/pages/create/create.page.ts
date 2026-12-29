@@ -1,6 +1,7 @@
 import { Component, HostListener, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { postPath } from '../../core/data/share';
+import { toJpeg } from '../../core/services/image';
 import { Toast } from '../../core/services/toast.service';
 import { CATEGORIES } from '../../core/data/prompt.data';
 import { PromptStore } from '../../core/services/prompt-store.service';
@@ -127,7 +128,7 @@ export class CreatePage {
     this.busy.set(true);
     this.error.set('');
     try {
-      const data = await this.shrink(file);
+      const data = await toJpeg(file);
       if (job === this.job) { this.image.set(data); this.view.set(CENTER); }
     } catch {
       if (job === this.job) this.error.set('This image could not be read. Try another file.');
@@ -135,22 +136,8 @@ export class CreatePage {
     if (job === this.job) this.busy.set(false);
   }
 
-  // diperkecil supaya muat di penyimpanan browser
-  private async shrink(file: File) {
-    const bmp = await createImageBitmap(file);
-    const k = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
-    const c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(bmp.width * k));
-    c.height = Math.max(1, Math.round(bmp.height * k));
-    const g = c.getContext('2d')!;
-    g.fillStyle = 'white'; // area transparan jadi putih di JPEG
-    g.fillRect(0, 0, c.width, c.height);
-    g.drawImage(bmp, 0, 0, c.width, c.height);
-    bmp.close();
-    return c.toDataURL('image/jpeg', .82);
-  }
-
-  clear() { this.job++; this.busy.set(false); this.image.set(''); }
+  // gambar post yang sudah terbit tidak bisa dihapus, hanya diganti
+  clear() { if (this.id) return; this.job++; this.busy.set(false); this.image.set(''); }
 
   async publish(e: Event) {
     e.preventDefault();

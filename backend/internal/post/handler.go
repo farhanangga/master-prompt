@@ -2,6 +2,7 @@
 package post
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -19,7 +20,10 @@ import (
 	"master-prompt/backend/internal/upload"
 )
 
-type Handler struct{ DB *pgxpool.Pool }
+type Handler struct {
+	DB  *pgxpool.Pool
+	Dir string // folder upload
+}
 
 // Post mengikuti interface Prompt di frontend.
 type Post struct {
@@ -196,7 +200,7 @@ func read(w http.ResponseWriter, r *http.Request) (input, []byte, bool) {
 		in.View.Fit, in.View.X, in.View.Y = "cover", 50, 50
 	}
 	ok := in.Title != "" && length(in.Title) <= 80 && length(in.Description) <= 300 && in.Text != "" && length(in.Text) <= 4000 &&
-		slices.Contains(categories, in.Category) && slices.Contains(languages, in.Language) && upload.Valid(in.Image) &&
+		slices.Contains(categories, in.Category) && slices.Contains(languages, in.Language) && in.Image != "" &&
 		len(in.Tools) > 0 && len(in.Tools) <= len(tools) && len(in.Tags) <= 5 && (in.View.Fit == "cover" || in.View.Fit == "contain")
 	for _, t := range in.Tools {
 		ok = ok && slices.Contains(tools, t)
@@ -217,11 +221,19 @@ func (h Handler) Create(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if !upload.NewUpload(h.Dir, in.Image) {
+		httpx.Error(w, 400, "Upload the image first.")
+		return
+	}
 	var id int64
 	err := h.DB.QueryRow(r.Context(), `INSERT INTO posts (user_id,title,description,body,category,language,tools,tags,image,card_view)
 		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
 		auth.UserID(r), in.Title, in.Description, in.Text, in.Category, in.Language, in.Tools, in.Tags, in.Image, view).Scan(&id)
 	if err != nil {
+		httpx.Fail(w, err)
+		return
+	}
+	if err := h.name(r.Context(), id, in.Image, "", in.Title); err != nil {
 		httpx.Fail(w, err)
 		return
 	}
@@ -231,6 +243,21 @@ func (h Handler) Create(w http.ResponseWriter, r *http.Request) {
 func (h Handler) Update(w http.ResponseWriter, r *http.Request) {
 	in, view, ok := read(w, r)
 	if !ok {
+		return
+	}
+	var old string
+	err := h.DB.QueryRow(r.Context(), `SELECT image FROM posts WHERE id=$1 AND user_id=$2`, pathID(r), auth.UserID(r)).Scan(&old)
+	if errors.Is(err, pgx.ErrNoRows) {
+		httpx.Error(w, 404, "Post not found.")
+		return
+	}
+	if err != nil {
+		httpx.Fail(w, err)
+		return
+	}
+	// gambar tidak bisa dikosongkan: tetap yang lama, atau diganti unggahan baru
+	if in.Image != old && !upload.NewUpload(h.Dir, in.Image) {
+		httpx.Error(w, 400, "Upload the image first.")
 		return
 	}
 	tag, err := h.DB.Exec(r.Context(), `UPDATE posts SET title=$3,description=$4,body=$5,category=$6,language=$7,tools=$8,tags=$9,image=$10,card_view=$11
@@ -244,7 +271,24 @@ func (h Handler) Update(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, 404, "Post not found.")
 		return
 	}
+	if err := h.name(r.Context(), pathID(r), in.Image, old, in.Title); err != nil {
+		httpx.Fail(w, err)
+		return
+	}
 	h.send(w, r, pathID(r), 200)
+}
+
+// name memberi file gambar nama {idPost}-{judul}.jpg.
+func (h Handler) name(ctx context.Context, id int64, url, old, title string) error {
+	image, cleanup, err := upload.Place(h.Dir, url, old, "posts", upload.Name(id, title))
+	if err != nil {
+		return err
+	}
+	if _, err := h.DB.Exec(ctx, `UPDATE posts SET image=$2 WHERE id=$1`, id, image); err != nil {
+		return err
+	}
+	cleanup()
+	return nil
 }
 
 func (h Handler) exec(w http.ResponseWriter, r *http.Request, mustAffect bool, sql string, args ...any) {
