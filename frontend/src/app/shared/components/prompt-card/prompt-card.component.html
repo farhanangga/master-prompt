@@ -12,7 +12,7 @@
 <div class="meta">
   <a class="author" [routerLink]="session.profileLink(prompt.author)"><i>@if (session.photoOf(prompt.author); as photo) { <img [src]="photo" alt=""> } @else { {{ prompt.author[0] }} }</i><b>{{ prompt.author }}</b></a>
   <span><app-icon name="heart" />{{ store.likes(prompt) }}</span>
-  <span><app-icon name="eye" />{{ prompt.views }}</span>
+  <span><app-icon name="eye" />{{ store.viewsLabel(prompt) }}</span>
 </div>
 <div class="card-info">
   <p>{{ prompt.description || prompt.text }}</p>
