@@ -7,6 +7,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"os"
 	"strings"
 
 	"github.com/jackc/pgx/v5/pgconn"
@@ -47,6 +48,10 @@ func Unique(err error) bool {
 }
 
 func IP(r *http.Request) string {
+	// di Vercel, RemoteAddr adalah proxy; IP pengunjung ada di x-real-ip
+	if ip := r.Header.Get("X-Real-IP"); ip != "" && os.Getenv("VERCEL") != "" {
+		return ip
+	}
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
 		return r.RemoteAddr

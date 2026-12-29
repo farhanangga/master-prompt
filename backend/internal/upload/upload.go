@@ -8,9 +8,13 @@
 package upload
 
 import (
+	"bytes"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"io"
+	"io/fs"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -50,7 +54,7 @@ func NewUpload(dir, url string) bool {
 	if !tmpRe.MatchString(name) || url != Prefix+name {
 		return false
 	}
-	_, err := os.Stat(file(dir, name))
+	_, err := read(dir, name)
 	return err == nil
 }
 
@@ -69,6 +73,12 @@ func Name(id int64, label string) string {
 // Remove menghapus file sementara atau file bernama tetap. File versi lama dibiarkan.
 func Remove(dir, url string) {
 	if name := rel(url); tmpRe.MatchString(name) || namedRe.MatchString(name) {
+		if object, ok := remote(name); ok {
+			if _, err := call(http.MethodDelete, object, nil); err != nil {
+				log.Println("hapus gambar:", err)
+			}
+			return
+		}
 		_ = os.Remove(file(dir, name))
 	}
 }
@@ -91,7 +101,7 @@ func Place(dir, url, old, kind, base string) (string, func(), error) {
 			}
 		}, nil
 	}
-	data, err := os.ReadFile(file(dir, src))
+	data, err := read(dir, src)
 	if err != nil {
 		return "", nil, err
 	}
@@ -103,8 +113,19 @@ func Place(dir, url, old, kind, base string) (string, func(), error) {
 	return next, func() { drop(url); drop(old) }, nil
 }
 
-// Write menyimpan data ke dir/name, membuat folder bila perlu.
+func read(dir, name string) ([]byte, error) {
+	if object, ok := remote(name); ok {
+		return call(http.MethodGet, object, nil)
+	}
+	return os.ReadFile(file(dir, name))
+}
+
+// Write menyimpan data ke Supabase Storage, atau ke dir/name di disk.
 func Write(dir, name string, data []byte) error {
+	if object, ok := remote(name); ok {
+		_, err := call(http.MethodPost, object, data)
+		return err
+	}
 	path := file(dir, name)
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
@@ -165,5 +186,19 @@ func (h Handler) Serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("X-Content-Type-Options", "nosniff")
+	if object, ok := remote(rel(Prefix + name)); ok {
+		data, err := call(http.MethodGet, object, nil)
+		if errors.Is(err, fs.ErrNotExist) {
+			http.NotFound(w, r)
+			return
+		}
+		if err != nil {
+			httpx.Fail(w, err)
+			return
+		}
+		w.Header().Set("Content-Type", "image/jpeg")
+		http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(data))
+		return
+	}
 	http.ServeFile(w, r, path)
 }
