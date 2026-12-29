@@ -1,13 +1,14 @@
 import { Component, HostListener, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { postPath } from '../../core/data/share';
+import { toJpeg } from '../../core/services/image';
 import { Toast } from '../../core/services/toast.service';
 import { CATEGORIES } from '../../core/data/prompt.data';
 import { PromptStore } from '../../core/services/prompt-store.service';
 import { Session } from '../../core/services/session.service';
 import { Icon } from '../../shared/components/icon/icon.component';
 
-import { CardView } from '../../core/models/prompt.model';
+import { CardView, Prompt } from '../../core/models/prompt.model';
 
 import { CardViewEditor } from '../../shared/components/card-view/card-view.component';
 
@@ -70,11 +71,15 @@ export class CreatePage {
   private toast = inject(Toast);
   // /edit/:id memakai form yang sama
   private id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
-  editing = this.id ? this.store.everything().find(p => p.id === this.id && this.store.isMine(p)) : undefined;
+  editing?: Prompt;
+  private publishing = false;
 
   constructor() {
-    const p = this.editing;
-    if (this.id && !p) this.router.navigateByUrl('/profile', { replaceUrl: true });
+    if (this.id) this.store.ready().then(() => this.fill());
+  }
+  private fill() {
+    const p = this.editing = this.store.everything().find(x => x.id === this.id && this.store.isMine(x));
+    if (!p) this.router.navigateByUrl('/profile', { replaceUrl: true });
     if (!p) return;
     this.title.set(p.title); this.description.set(p.description ?? ''); this.text.set(p.text);
     this.category.set(p.category); this.tags.set(p.tags ?? []); this.selected.set(p.tools); this.language.set(p.language); this.image.set(p.image); this.view.set(p.view ?? CENTER);
@@ -123,7 +128,7 @@ export class CreatePage {
     this.busy.set(true);
     this.error.set('');
     try {
-      const data = await this.shrink(file);
+      const data = await toJpeg(file);
       if (job === this.job) { this.image.set(data); this.view.set(CENTER); }
     } catch {
       if (job === this.job) this.error.set('This image could not be read. Try another file.');
@@ -131,24 +136,10 @@ export class CreatePage {
     if (job === this.job) this.busy.set(false);
   }
 
-  // diperkecil supaya muat di penyimpanan browser
-  private async shrink(file: File) {
-    const bmp = await createImageBitmap(file);
-    const k = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
-    const c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(bmp.width * k));
-    c.height = Math.max(1, Math.round(bmp.height * k));
-    const g = c.getContext('2d')!;
-    g.fillStyle = 'white'; // area transparan jadi putih di JPEG
-    g.fillRect(0, 0, c.width, c.height);
-    g.drawImage(bmp, 0, 0, c.width, c.height);
-    bmp.close();
-    return c.toDataURL('image/jpeg', .82);
-  }
+  // gambar post yang sudah terbit tidak bisa dihapus, hanya diganti
+  clear() { if (this.id) return; this.job++; this.busy.set(false); this.image.set(''); }
 
-  clear() { this.job++; this.busy.set(false); this.image.set(''); }
-
-  publish(e: Event) {
+  async publish(e: Event) {
     e.preventDefault();
     const title = this.title().trim(), text = this.text().trim();
     const missing = [!this.image() && 'an image', !title && 'a title', !text && 'the prompt'].filter(Boolean);
@@ -156,10 +147,14 @@ export class CreatePage {
       this.error.set(this.busy() ? 'The image is still processing.' : `Add ${missing.join(', ')} to publish.`);
       return;
     }
+    if (this.publishing || (this.id && !this.editing)) return;
     this.addTags(this.draft()); // tag yang belum di-Enter tetap ikut
     const fields = { tags: this.tags(), title, description: this.description().trim(), text, image: this.image(), view: this.view(), category: this.category(), tools: this.selected(), language: this.language() };
     if (this.editing) {
-      if (!this.store.update(this.editing.id, fields)) { this.error.set('Browser storage is full. Delete an older post, then save again.'); return; }
+      this.publishing = true;
+      const error = await this.store.update(this.editing.id, fields);
+      this.publishing = false;
+      if (error) { this.error.set(error); return; }
       this.toast.show('Changes saved');
       if (this.editing.archived) this.router.navigateByUrl('/settings/archive');
       else this.router.navigateByUrl(postPath(this.editing));
@@ -167,11 +162,15 @@ export class CreatePage {
     }
     const name = this.session.user().username, id = Date.now();
     const author = name.charAt(0).toUpperCase() + name.slice(1);
-    const saved = this.store.add({
+    this.publishing = true;
+    const error = await this.store.add({
       id, created: id, tags: this.tags(), owner: this.session.account(), title, description: this.description().trim(), text, author, image: this.image(), view: this.view(),
       category: this.category(), tools: this.selected(), language: this.language(), likes: 0, views: '0', days: 0,
     });
-    if (saved) this.router.navigate(['/dashboard', author.toLowerCase(), id]);
-    else this.error.set('Browser storage is full. Delete one of your older posts, then publish again.');
+    this.publishing = false;
+    if (error) { this.error.set(error); return; }
+    // ID dari server berbeda: cari postingan terbaru milik sendiri
+    const newest = this.store.all().filter(p => this.store.isMine(p)).sort((a, b) => b.id - a.id)[0];
+    this.router.navigate(['/dashboard', author.toLowerCase(), this.session.live() ? newest?.id ?? '' : id]);
   }
 }

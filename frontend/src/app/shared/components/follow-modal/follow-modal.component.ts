@@ -71,6 +71,11 @@ export class FollowModal implements AfterViewInit {
   });
   private people = computed(() => this.keys().map(key => {
     const lower = key.toLowerCase();
+    if (this.session.live()) {
+      const me = this.session.loggedIn() && lower === this.session.user().username;
+      const u = me ? this.session.user() : this.session.people()[lower];
+      return { key, username: lower, photo: u?.photo ?? '', name: u?.name ?? key };
+    }
     const user = key === 'Raka' ? this.session.accounts()[DEMO_ID].user : this.session.findByUsername(lower)?.[1].user;
     return { key, username: user?.username ?? lower, photo: user?.photo ?? '', name: user?.name ?? findSim(lower)?.name ?? findAuthor(lower) ?? key };
   }));

@@ -76,16 +76,23 @@ export class PromptModal implements OnInit, AfterViewInit, OnDestroy {
     if (!this.session.loggedIn()) return 'guest';
     return this.store.isMine(this.prompt) ? 'own' : 'other';
   }
-  fileName() { return this.prompt.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'prompt'; }
+  // unduhan dinamai {idPost}-{judul}.jpg, sama seperti di server
+  fileName() {
+    const slug = this.prompt.title.toLowerCase().replace(/[^a-z0-9_]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'image';
+    const jpg = /^(data:image\/jpeg|\/api\/uploads\/.*\.jpg)/.test(this.prompt.image);
+    return `${this.prompt.id}-${slug}${jpg ? '.jpg' : ''}`;
+  }
   options() { this.confirming.set(false); this.note.set(''); this.opts.nativeElement.showModal(); }
-  setArchived(archived: boolean) {
+  async setArchived(archived: boolean) {
     const id = this.prompt.id;
-    if (!this.store.update(id, { archived })) { this.note.set('Browser storage is full.'); return; }
+    const error = await this.store.update(id, { archived });
+    if (error) { this.note.set(error); return; }
     this.toast.show(archived ? 'Post archived' : 'Post restored to your profile', () => this.store.update(id, { archived: !archived }));
     this.done();
   }
-  remove() {
-    if (!this.store.remove(this.prompt.id)) { this.note.set('Browser storage is full.'); return; }
+  async remove() {
+    const error = await this.store.remove(this.prompt.id);
+    if (error) { this.note.set(error); return; }
     this.toast.show('Post deleted');
     this.done();
   }

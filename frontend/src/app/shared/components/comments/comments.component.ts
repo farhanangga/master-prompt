@@ -39,7 +39,8 @@ export class Comments implements OnInit {
 
   ngOnInit() {
     const p = this.prompt();
-    if (PROMPTS.some(x => x.id === p.id)) this.samples = sampleComments(p.id, p.days, this.now());
+    if (this.session.live()) this.store.load(p.id);
+    else if (PROMPTS.some(x => x.id === p.id)) this.samples = sampleComments(p.id, p.days, this.now());
   }
 
   private all = computed(() => [...this.samples, ...this.store.own().filter(c => c.post === this.prompt().id)]);
@@ -50,6 +51,11 @@ export class Comments implements OnInit {
 
   // semua orang yang bisa di-tag
   private people = computed(() => {
+    if (this.session.live()) {
+      const others: Person[] = Object.values(this.session.people()).map(p => ({ ...p, name: p.name ?? p.username }));
+      const me = this.session.user().username;
+      return this.session.loggedIn() ? [this.session.user(), ...others.filter(p => p.username !== me)] : others;
+    }
     const accounts = this.session.accounts();
     const samples: Person[] = AUTHORS.slice(1).map(a => ({ username: a.toLowerCase(), name: a, photo: '' }));
     return [...Object.values(accounts).map(a => a.user), ...samples];
@@ -67,6 +73,12 @@ export class Comments implements OnInit {
   });
 
   person(by: string): Person {
+    if (this.session.live()) {
+      const username = by.toLowerCase();
+      if (this.session.loggedIn() && username === this.session.user().username) return this.session.user();
+      const known = this.session.people()[username];
+      return { username, name: known?.name ?? by, photo: known?.photo ?? '' };
+    }
     // komentar user menyimpan ID akun, komentar contoh menyimpan nama
     const id = by === 'Raka' ? DEMO_ID : by;
     return this.session.accounts()[id]?.user ?? { username: by.toLowerCase(), name: by, photo: '' };
@@ -74,7 +86,7 @@ export class Comments implements OnInit {
   parts(text: string) {
     return text.split(/((?<![\w@.])@[a-z0-9_]+)/gi).map(part => {
       const username = part.startsWith('@') ? part.slice(1).toLowerCase() : '';
-      return { part, username: username && this.people().some(p => p.username === username) ? username : '' };
+      return { part, username: username && (this.session.live() || this.people().some(p => p.username === username)) ? username : '' };
     });
   }
   ago(time: number) {
@@ -84,6 +96,21 @@ export class Comments implements OnInit {
     if (min < 1440) return Math.floor(min / 60) + 'h';
     if (min < 10080) return Math.floor(min / 1440) + 'd';
     return Math.floor(min / 10080) + 'w';
+  }
+
+  // ID komentar yang sedang menunggu konfirmasi hapus
+  confirming = signal('');
+  deleteError = signal('');
+  mine(c: Comment) {
+    if (!this.session.loggedIn()) return false;
+    return this.session.live() ? c.by.toLowerCase() === this.session.user().username : c.by === this.session.account();
+  }
+  async remove(c: Comment) {
+    const error = await this.store.remove(c.id);
+    this.deleteError.set(error);
+    if (error) return;
+    this.confirming.set('');
+    if (this.replyTo()?.root === c.id) this.cancelReply();
   }
 
   toggle(id: string) { this.opened.update(l => l.includes(id) ? l.filter(x => x !== id) : [...l, id]); }
@@ -130,23 +157,25 @@ export class Comments implements OnInit {
     input.setSelectionRange(caret, caret);
   }
 
-  send(e: Event) {
+  private sending = false;
+  async send(e: Event) {
     e.preventDefault();
     const text = this.text().trim();
-    if (!text || !this.session.loggedIn()) return;
+    if (!text || !this.session.loggedIn() || this.sending) return;
     const root = this.replyTo()?.root;
     const id = 'c' + Date.now() + Math.random().toString(36).slice(2, 6);
     this.now.set(Date.now());
-    if (!this.store.add({ id, post: this.prompt().id, parent: root, by: this.session.account(), text, created: this.now() })) {
-      this.error.set('Your comment could not be saved. Browser storage is full.');
-      return;
-    }
+    this.sending = true;
+    const { id: saved, error } = await this.store.add({ id, post: this.prompt().id, parent: root, by: this.session.account(), text, created: this.now() });
+    this.sending = false;
+    if (error) { this.error.set(error); return; }
+    this.now.set(Date.now());
     if (root) this.opened.update(l => l.includes(root) ? l : [...l, root]);
     // pastikan utas tujuan ikut tampil
-    const index = this.threads().findIndex(t => t.id === (root ?? id));
+    const index = this.threads().findIndex(t => t.id === (root ?? saved));
     this.limit.update(n => Math.max(n, index + 1));
     this.replyTo.set(null);
     this.fill('');
-    setTimeout(() => this.host.nativeElement.querySelector(`[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+    setTimeout(() => this.host.nativeElement.querySelector(`[data-id="${saved}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   }
 }

@@ -26,7 +26,17 @@
     <div>
       <p><a class="who" [routerLink]="['/', who.username]" (click)="visit.emit(who.username)">{{ who.username }}</a>
         @for (t of parts(c.text); track $index) {@if (t.username) {<a class="mention" [routerLink]="['/', t.username]" (click)="visit.emit(t.username)">{{ t.part }}</a>} @else {<span>{{ t.part }}</span>}}</p>
-      <p class="under"><span>{{ ago(c.created) }}</span>@if (session.loggedIn()) { <button type="button" (click)="reply(root, c.by)">Reply</button> }</p>
+      <p class="under"><span>{{ ago(c.created) }}</span>@if (session.loggedIn()) { <button type="button" (click)="reply(root, c.by)">Reply</button> }
+        @if (mine(c)) {
+          @if (confirming() === c.id) {
+            <span>{{ c.id === root ? 'Delete this and its replies?' : 'Delete this reply?' }}</span>
+            <button type="button" class="delete" (click)="remove(c)">Delete</button>
+            <button type="button" (click)="confirming.set('')">Cancel</button>
+          } @else {
+            <button type="button" (click)="confirming.set(c.id); deleteError.set('')">Delete</button>
+          }
+        }</p>
+      @if (confirming() === c.id && deleteError()) { <p class="error" role="alert">{{ deleteError() }}</p> }
     </div>
   </article>
 </ng-template>

@@ -52,7 +52,7 @@
     <section class="people wide"><ng-container [ngTemplateOutlet]="accounts" /></section>
     <section class="people">
       <h2>Maybe you like this</h2>
-      <app-prompt-card [prompt]="pick" [eager]="true" />
+      @if (pick(); as best) { <app-prompt-card [prompt]="best" [eager]="true" /> }
     </section>
   </aside>
 

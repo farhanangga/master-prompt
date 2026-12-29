@@ -40,6 +40,6 @@
     @if (lists()[tab()].length > limit()) { <div class="sentinel" [infinite]="limit()" (reached)="limit.set(limit() + 12)"></div> }
     @if (people(); as tab) { <app-follow-modal [username]="u.username" [start]="tab" [lists]="network()" (closed)="people.set(null)" /> }
   } @else {
-    <p class="empty">This user was not found.</p>
+    <p class="empty">{{ loading() ? 'Loading…' : 'This user was not found.' }}</p>
   }
 </main>

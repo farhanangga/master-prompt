@@ -26,7 +26,7 @@ export class ForgotPage {
   error = signal('');
 
   private address = computed(() => this.email().trim().toLowerCase());
-  rules = computed(() => passwordRules(this.password(), this.session.accounts()[this.session.idByEmail(this.address()) ?? '']?.user.username ?? ''));
+  rules = computed(() => passwordRules(this.password(), ''));
   canContinue = computed(() => [
     /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(this.address()),
     this.code().length === 6,
@@ -41,28 +41,25 @@ export class ForgotPage {
     this.error.set('');
   }
   changeEmail() { this.error.set(''); this.code.set(''); this.step.set(0); }
-  resend() { this.code.set(''); this.error.set(''); this.mail.send(this.address()); }
+  resend() { this.code.set(''); this.error.set(''); this.mail.send(this.address(), 'reset').then(e => this.error.set(e)); }
 
   async next(e: Event) {
     e.preventDefault();
     if (!this.canContinue() || this.busy()) return;
     this.error.set('');
-    if (this.step() === 0) {
-      // dengan backend, tampilkan pesan yang sama untuk email terdaftar maupun tidak
-      if (!this.session.emailTaken(this.address())) { this.error.set('No account uses this email.'); return; }
-      this.mail.send(this.address());
-      this.step.set(1);
-    } else if (this.step() === 1) {
-      const wrong = this.mail.check(this.address(), this.code());
-      if (wrong) { this.error.set(wrong); return; }
-      this.mail.reset(); // kode hanya bisa dipakai sekali
-      this.step.set(2);
-    } else {
-      this.busy.set(true);
-      const ok = await this.session.resetPassword(this.address(), this.password());
-      this.busy.set(false);
-      if (!ok) { this.error.set('Your password could not be saved. Browser storage may be full.'); return; }
-      this.router.navigateByUrl('/dashboard', { replaceUrl: true });
+    if (this.step() === 1) { this.step.set(2); return; } // kode diperiksa server saat disimpan
+    this.busy.set(true);
+    const error = this.step() === 0
+      ? await this.mail.send(this.address(), 'reset')
+      : await this.session.resetPassword(this.address(), this.password(), this.code());
+    this.busy.set(false);
+    if (error) {
+      if (this.step() === 2 && error.includes('code')) { this.code.set(''); this.step.set(1); }
+      this.error.set(error);
+      return;
     }
+    if (this.step() === 0) { this.step.set(1); return; }
+    this.mail.reset();
+    this.router.navigateByUrl('/dashboard', { replaceUrl: true });
   }
 }
