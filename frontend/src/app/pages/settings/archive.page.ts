@@ -35,7 +35,9 @@ import { PromptCard } from '../../shared/components/prompt-card/prompt-card.comp
 export class ArchivePage {
   store = inject(PromptStore);
   private toast = inject(Toast);
-  restore(id: number) {
-    if (this.store.update(id, { archived: false })) this.toast.show('Post restored to your profile', () => this.store.update(id, { archived: true }));
+  async restore(id: number) {
+    const error = await this.store.update(id, { archived: false });
+    if (error) this.toast.show(error);
+    else this.toast.show('Post restored to your profile', () => this.store.update(id, { archived: true }));
   }
 }

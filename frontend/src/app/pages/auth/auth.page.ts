@@ -14,8 +14,9 @@ export class AuthPage {
   private session = inject(Session);
   private router = inject(Router);
   async submit(email: string, password: string) {
-    if (await this.session.signIn(email, password)) this.router.navigateByUrl('/dashboard');
-    else this.error.set('Email or password is incorrect.');
+    const error = await this.session.signIn(email, password);
+    if (error) this.error.set(error);
+    else this.router.navigateByUrl('/dashboard');
   }
   demo() { this.session.signInDemo(); this.router.navigateByUrl('/dashboard'); }
 }

@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { AUTHORS, CATEGORIES, PROMPTS } from '../../core/data/prompt.data';
+import { CATEGORIES } from '../../core/data/prompt.data';
 import { Session } from '../../core/services/session.service';
 import { PromptCard } from '../../shared/components/prompt-card/prompt-card.component';
 import { Dropdown } from '../../shared/components/dropdown/dropdown.component';
@@ -46,11 +46,18 @@ export class DashboardPage {
       (!f.period || p.days <= +f.period) && this.store.likes(p) >= +f.likes && (!mine || mine.includes(p.id)))
       .sort((a, b) => b.id - a.id);
   });
-  people = computed(() => AUTHORS.slice(1).map(name => {
-    const own = PROMPTS.filter(p => p.author === name);
-    return { name, count: own.length, likes: own.reduce((n, p) => n + this.store.likes(p), 0) };
-  }).sort((a, b) => b.likes - a.likes).slice(0, 5));
-  pick = [...PROMPTS].filter(p => p.author !== 'Raka').sort((a, b) => b.likes - a.likes)[0];
+  // penulis lain, diurutkan dari jumlah like
+  people = computed(() => {
+    const map = new Map<string, { name: string; count: number; likes: number }>();
+    for (const p of this.store.all()) {
+      if (this.store.isMine(p)) continue;
+      const a = map.get(p.author) ?? { name: p.author, count: 0, likes: 0 };
+      a.count++; a.likes += this.store.likes(p);
+      map.set(p.author, a);
+    }
+    return [...map.values()].sort((a, b) => b.likes - a.likes).slice(0, 5);
+  });
+  pick = computed(() => this.store.all().filter(p => !this.store.isMine(p)).sort((a, b) => b.likes - a.likes)[0]);
   set(key: string, value: string) { this.f.update(f => ({ ...f, [key]: value })); this.limit.set(20); }
   value(key: string) { return this.f()[key as keyof typeof this.empty]; }
   reset() { this.f.set(this.empty); this.limit.set(20); }

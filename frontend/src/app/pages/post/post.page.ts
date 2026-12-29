@@ -20,14 +20,14 @@ import { PromptStore } from '../../core/services/prompt-store.service';
           @if (open()) { <app-prompt-modal [prompt]="item" (closed)="close()" /> }
         }
       } @else {
-        <p>This prompt was not found.</p>
+        <p>{{ store.loading() ? 'Loading…' : 'This prompt was not found.' }}</p>
       }
       <a class="btn" [routerLink]="session.loggedIn() ? '/dashboard' : '/'">See more prompts</a>
     </main>
   `,
 })
 export class PostPage {
-  private store = inject(PromptStore);
+  store = inject(PromptStore);
   session = inject(Session);
   private router = inject(Router);
   private params = toSignal(inject(ActivatedRoute).paramMap);

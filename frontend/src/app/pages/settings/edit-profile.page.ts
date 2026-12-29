@@ -19,14 +19,15 @@ export class EditProfilePage {
     if (!file) return;
     if (file.size > 1_000_000) { this.error.set('Choose an image under 1 MB.'); return; }
     const r = new FileReader();
-    r.onload = () => { this.session.update({ photo: r.result as string }); this.error.set(''); };
+    r.onload = async () => this.error.set(await this.session.update({ photo: r.result as string }));
     r.readAsDataURL(file);
   }
-  save(e: Event) {
+  async save(e: Event) {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.target as HTMLFormElement)) as Record<string, string>;
     if (this.session.usernameTaken(d['username'], this.session.account())) { this.error.set('This username is not available.'); return; }
-    this.session.update(d);
+    const error = await this.session.update(d);
+    if (error) { this.error.set(error); return; }
     this.router.navigateByUrl('/profile');
   }
 }

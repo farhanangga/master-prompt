@@ -78,14 +78,16 @@ export class PromptModal implements OnInit, AfterViewInit, OnDestroy {
   }
   fileName() { return this.prompt.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'prompt'; }
   options() { this.confirming.set(false); this.note.set(''); this.opts.nativeElement.showModal(); }
-  setArchived(archived: boolean) {
+  async setArchived(archived: boolean) {
     const id = this.prompt.id;
-    if (!this.store.update(id, { archived })) { this.note.set('Browser storage is full.'); return; }
+    const error = await this.store.update(id, { archived });
+    if (error) { this.note.set(error); return; }
     this.toast.show(archived ? 'Post archived' : 'Post restored to your profile', () => this.store.update(id, { archived: !archived }));
     this.done();
   }
-  remove() {
-    if (!this.store.remove(this.prompt.id)) { this.note.set('Browser storage is full.'); return; }
+  async remove() {
+    const error = await this.store.remove(this.prompt.id);
+    if (error) { this.note.set(error); return; }
     this.toast.show('Post deleted');
     this.done();
   }

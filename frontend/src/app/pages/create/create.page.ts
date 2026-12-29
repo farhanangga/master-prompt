@@ -7,7 +7,7 @@ import { PromptStore } from '../../core/services/prompt-store.service';
 import { Session } from '../../core/services/session.service';
 import { Icon } from '../../shared/components/icon/icon.component';
 
-import { CardView } from '../../core/models/prompt.model';
+import { CardView, Prompt } from '../../core/models/prompt.model';
 
 import { CardViewEditor } from '../../shared/components/card-view/card-view.component';
 
@@ -70,11 +70,15 @@ export class CreatePage {
   private toast = inject(Toast);
   // /edit/:id memakai form yang sama
   private id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
-  editing = this.id ? this.store.everything().find(p => p.id === this.id && this.store.isMine(p)) : undefined;
+  editing?: Prompt;
+  private publishing = false;
 
   constructor() {
-    const p = this.editing;
-    if (this.id && !p) this.router.navigateByUrl('/profile', { replaceUrl: true });
+    if (this.id) this.store.ready().then(() => this.fill());
+  }
+  private fill() {
+    const p = this.editing = this.store.everything().find(x => x.id === this.id && this.store.isMine(x));
+    if (!p) this.router.navigateByUrl('/profile', { replaceUrl: true });
     if (!p) return;
     this.title.set(p.title); this.description.set(p.description ?? ''); this.text.set(p.text);
     this.category.set(p.category); this.tags.set(p.tags ?? []); this.selected.set(p.tools); this.language.set(p.language); this.image.set(p.image); this.view.set(p.view ?? CENTER);
@@ -148,7 +152,7 @@ export class CreatePage {
 
   clear() { this.job++; this.busy.set(false); this.image.set(''); }
 
-  publish(e: Event) {
+  async publish(e: Event) {
     e.preventDefault();
     const title = this.title().trim(), text = this.text().trim();
     const missing = [!this.image() && 'an image', !title && 'a title', !text && 'the prompt'].filter(Boolean);
@@ -156,10 +160,14 @@ export class CreatePage {
       this.error.set(this.busy() ? 'The image is still processing.' : `Add ${missing.join(', ')} to publish.`);
       return;
     }
+    if (this.publishing || (this.id && !this.editing)) return;
     this.addTags(this.draft()); // tag yang belum di-Enter tetap ikut
     const fields = { tags: this.tags(), title, description: this.description().trim(), text, image: this.image(), view: this.view(), category: this.category(), tools: this.selected(), language: this.language() };
     if (this.editing) {
-      if (!this.store.update(this.editing.id, fields)) { this.error.set('Browser storage is full. Delete an older post, then save again.'); return; }
+      this.publishing = true;
+      const error = await this.store.update(this.editing.id, fields);
+      this.publishing = false;
+      if (error) { this.error.set(error); return; }
       this.toast.show('Changes saved');
       if (this.editing.archived) this.router.navigateByUrl('/settings/archive');
       else this.router.navigateByUrl(postPath(this.editing));
@@ -167,11 +175,15 @@ export class CreatePage {
     }
     const name = this.session.user().username, id = Date.now();
     const author = name.charAt(0).toUpperCase() + name.slice(1);
-    const saved = this.store.add({
+    this.publishing = true;
+    const error = await this.store.add({
       id, created: id, tags: this.tags(), owner: this.session.account(), title, description: this.description().trim(), text, author, image: this.image(), view: this.view(),
       category: this.category(), tools: this.selected(), language: this.language(), likes: 0, views: '0', days: 0,
     });
-    if (saved) this.router.navigate(['/dashboard', author.toLowerCase(), id]);
-    else this.error.set('Browser storage is full. Delete one of your older posts, then publish again.');
+    this.publishing = false;
+    if (error) { this.error.set(error); return; }
+    // ID dari server berbeda: cari postingan terbaru milik sendiri
+    const newest = this.store.all().filter(p => this.store.isMine(p)).sort((a, b) => b.id - a.id)[0];
+    this.router.navigate(['/dashboard', author.toLowerCase(), this.session.live() ? newest?.id ?? '' : id]);
   }
 }

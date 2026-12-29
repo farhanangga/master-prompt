@@ -14,8 +14,7 @@
         <label>Email<input type="email" name="email" autocomplete="email" placeholder="you@example.com" [value]="email()" (input)="email.set($any($event.target).value); error.set('')"></label>
       }
       @case (1) {
-        <p class="muted">Enter the code for <b>{{ email().trim() }}</b>. It expires in 10 minutes.</p>
-        <p class="demo">Demo mode, no email is sent. Your code is <b>{{ mail.demoCode() }}</b></p>
+        <p class="muted">If <b>{{ email().trim() }}</b> has an account, we sent it a code. It expires in 10 minutes.</p>
         <label>Verification code<input #c class="code" name="code" inputmode="numeric" autocomplete="one-time-code" [value]="code()" (input)="setCode(c)"></label>
         <p class="links">
           <button type="button" [disabled]="mail.wait() > 0" (click)="resend()">{{ mail.wait() > 0 ? 'Resend code in ' + mail.wait() + 's' : 'Resend code' }}</button>
@@ -34,7 +33,7 @@
     }
 
     <p class="hint bad" role="alert">{{ error() }}</p>
-    <button class="btn big" [disabled]="!canContinue() || busy()">{{ step() === 0 ? 'Send code' : step() === 1 ? 'Verify code' : (busy() ? 'Saving…' : 'Save password and sign in') }}</button>
+    <button class="btn big" [disabled]="!canContinue() || busy()">{{ step() === 0 ? 'Send code' : step() === 1 ? 'Continue' : (busy() ? 'Saving…' : 'Save password and sign in') }}</button>
   </form>
 
   <p><a class="signin" routerLink="/signin">Back to sign in</a></p>
