@@ -83,15 +83,22 @@ export class PromptModal implements OnInit, AfterViewInit, OnDestroy {
     return `${this.prompt.id}-${slug}${jpg ? '.jpg' : ''}`;
   }
   options() { this.confirming.set(false); this.note.set(''); this.opts.nativeElement.showModal(); }
+  working = signal(false);
   async setArchived(archived: boolean) {
     const id = this.prompt.id;
+    if (this.working()) return;
+    this.working.set(true);
     const error = await this.store.update(id, { archived });
+    this.working.set(false);
     if (error) { this.note.set(error); return; }
     this.toast.show(archived ? 'Post archived' : 'Post restored to your profile', () => this.store.update(id, { archived: !archived }));
     this.done();
   }
   async remove() {
+    if (this.working()) return;
+    this.working.set(true);
     const error = await this.store.remove(this.prompt.id);
+    this.working.set(false);
     if (error) { this.note.set(error); return; }
     this.toast.show('Post deleted');
     this.done();
