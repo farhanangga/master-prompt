@@ -27,6 +27,6 @@
     }
 
     <p class="error" role="alert">{{ error() }}</p>
-    <button class="btn big" [disabled]="!canContinue() || busy()">{{ step() === 0 ? 'Continue' : step() === 1 ? 'Send code' : 'Verify and change email' }}</button>
+    <button class="btn big" [class.loading]="busy()" [disabled]="!canContinue() || busy()">{{ step() === 0 ? 'Continue' : step() === 1 ? 'Send code' : 'Verify and change email' }}</button>
   </form>
 </main>

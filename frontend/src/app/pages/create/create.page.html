@@ -12,6 +12,7 @@
           <span class="caption">{{ title() || 'Your title shows here' }}</span>
         } @else {
           <span class="stack" aria-hidden="true"><i></i><i></i><i><app-icon name="image" /></i></span>
+          @if (busy()) { <span class="busy"></span> }
           <b>{{ busy() ? 'Processing image…' : 'Drag your image here' }}</b>
           <small>or click to browse. JPG, PNG, WebP or GIF, up to 10 MB.</small>
         }
@@ -53,7 +54,7 @@
     </fieldset>
     <p class="error" role="alert">{{ error() }}</p>
     <div class="form-actions">
-      <button class="btn big" [disabled]="busy() || (editing && !changed())">{{ editing ? 'Save changes' : 'Publish prompt' }}</button>
+      <button class="btn big" [class.loading]="publishing()" [disabled]="busy() || publishing() || (editing && !changed())">{{ publishing() ? (editing ? 'Saving…' : 'Publishing…') : editing ? 'Save changes' : 'Publish prompt' }}</button>
     </div>
   </form>
 

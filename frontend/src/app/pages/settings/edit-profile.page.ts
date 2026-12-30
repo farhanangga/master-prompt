@@ -20,6 +20,7 @@ export class EditProfilePage {
   // foto yang sedang diatur; kosong berarti editor tertutup
   picked = signal('');
   busy = signal(false);
+  saving = signal(false);
   center: CardView = { fit: 'cover', x: 50, y: 50, zoom: 1 };
 
   async photo(input: HTMLInputElement) {
@@ -42,7 +43,10 @@ export class EditProfilePage {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.target as HTMLFormElement)) as Record<string, string>;
     if (this.session.usernameTaken(d['username'], this.session.account())) { this.error.set('This username is not available.'); return; }
+    if (this.saving()) return;
+    this.saving.set(true);
     const error = await this.session.update(d);
+    this.saving.set(false);
     if (error) { this.error.set(error); return; }
     this.router.navigateByUrl('/profile');
   }

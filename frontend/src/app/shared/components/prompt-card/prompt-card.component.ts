@@ -17,6 +17,7 @@ export class PromptCard {
   @Input({ required: true }) prompt!: Prompt;
   private router = inject(Router);
   broken = signal(false);
+  ready = signal(false);
   open = signal(false);
   @Input() eager = false;
   session = inject(Session);

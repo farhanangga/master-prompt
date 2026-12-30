@@ -2,7 +2,7 @@
   <app-page-bar heading="Edit profile" fallback="/settings" />
   <div class="photo">
     <app-avatar class="large" />
-    <label class="btn ghost">{{ busy() ? 'Uploading…' : 'Change photo' }}<input #file class="sr" type="file" accept="image/jpeg,image/png,image/webp,image/gif" [disabled]="busy()" (change)="photo(file)"></label>
+    <label class="btn ghost" [class.loading]="busy()">{{ busy() ? 'Uploading…' : 'Change photo' }}<input #file class="sr" type="file" accept="image/jpeg,image/png,image/webp,image/gif" [disabled]="busy()" (change)="photo(file)"></label>
   </div>
   @if (picked()) { <app-card-view [round]="true" [src]="picked()" [value]="center" (saved)="usePhoto($event)" (closed)="picked.set('')" /> }
   <p role="alert">{{ error() }}</p>
@@ -12,6 +12,6 @@
     <label>Description<textarea name="bio" rows="3" maxlength="160">{{ session.user().bio }}</textarea></label>
     <label>Location<input name="location" [value]="session.user().location"></label>
     <label>Website<input name="website" [value]="session.user().website"></label>
-    <button class="btn big">Save profile</button>
+    <button class="btn big" [class.loading]="saving()" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save profile' }}</button>
   </form>
 </main>

@@ -25,7 +25,7 @@ import { PageBar } from '../../shared/components/page-bar/page-bar.component';
           <label class="check"><input type="checkbox" [checked]="show()" (change)="show.set(!show())">Show password</label>
           <p class="muted">Changing your password signs you out on your other devices.</p>
           <p class="error" role="alert">{{ error() }}</p>
-          <button class="btn big" [disabled]="!canSave() || busy()">{{ busy() ? 'Saving…' : 'Change password' }}</button>
+          <button class="btn big" [class.loading]="busy()" [disabled]="!canSave() || busy()">{{ busy() ? 'Saving…' : 'Change password' }}</button>
         </form>
       } @else {
         <p class="muted">The demo account has no password. Create your own account to use this.</p>

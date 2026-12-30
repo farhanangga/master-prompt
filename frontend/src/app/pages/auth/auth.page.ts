@@ -11,10 +11,14 @@ import { Typed } from '../../shared/components/typed/typed.component';
 })
 export class AuthPage {
   error = signal('');
+  busy = signal(false);
   private session = inject(Session);
   private router = inject(Router);
   async submit(email: string, password: string) {
+    if (this.busy()) return;
+    this.busy.set(true);
     const error = await this.session.signIn(email, password);
+    this.busy.set(false);
     if (error) this.error.set(error);
     else this.router.navigateByUrl('/dashboard');
   }

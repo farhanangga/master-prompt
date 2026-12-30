@@ -33,7 +33,7 @@
     }
 
     <p class="hint bad" role="alert">{{ error() }}</p>
-    <button class="btn big" [disabled]="!canContinue() || busy()">{{ step() === 0 ? 'Send code' : step() === 1 ? 'Continue' : (busy() ? 'Saving…' : 'Save password and sign in') }}</button>
+    <button class="btn big" [class.loading]="busy()" [disabled]="!canContinue() || busy()">{{ step() === 0 ? 'Send code' : step() === 1 ? 'Continue' : (busy() ? 'Saving…' : 'Save password and sign in') }}</button>
   </form>
 
   <p><a class="signin" routerLink="/signin">Back to sign in</a></p>

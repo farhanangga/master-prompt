@@ -1,3 +1,4 @@
+import { Skeleton } from '../../shared/components/skeleton/skeleton.component';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CATEGORIES } from '../../core/data/prompt.data';
@@ -11,11 +12,12 @@ import { PromptStore } from '../../core/services/prompt-store.service';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, PromptCard, Appear, Icon, Typed, HomeInfo],
+  imports: [Skeleton, RouterLink, PromptCard, Appear, Icon, Typed, HomeInfo],
   templateUrl: './home.page.html',
 })
 export class HomePage {
   private store = inject(PromptStore);
+  loading = this.store.loading;
   private router = inject(Router);
   categories = CATEGORIES.slice(1);
   total = computed(() => this.store.all().length);

@@ -1,3 +1,4 @@
+import { Skeleton } from '../../shared/components/skeleton/skeleton.component';
 import { Location, ViewportScroller } from '@angular/common';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -23,7 +24,7 @@ interface Loaded { profile: Remote; followers: string[]; following: string[]; sa
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [FollowModal, Infinite, RouterLink, Avatar, Icon, PromptCard],
+  imports: [Skeleton, FollowModal, Infinite, RouterLink, Avatar, Icon, PromptCard],
   templateUrl: './profile.page.html',
 })
 export class ProfilePage {
@@ -45,7 +46,8 @@ export class ProfilePage {
   // akun terdaftar yang sedang dilihat (sendiri atau orang lain)
   /** data profil dari server (tidak dipakai akun demo) */
   private remote = signal<Loaded | null>(null);
-  loading = signal(false);
+  loading = signal(true);
+  store_ = inject(PromptStore).loading;
   private target = computed(() => !this.session.live() ? '' : this.username() || (this.session.loggedIn() ? this.session.user().username : ''));
   private job = 0;
   private async load(username: string) {

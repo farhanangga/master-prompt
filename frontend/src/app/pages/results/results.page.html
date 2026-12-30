@@ -18,15 +18,18 @@
 
   @if (tab() === 'prompts') {
     <section class="grid">
+      @if (loading()) { <app-skeleton /> } @else {
       @for (p of prompts().slice(0, limit()); track p.id) {
         <app-prompt-card [prompt]="p" [eager]="$index < 4" />
       } @empty {
         <p class="empty">No prompts found. Try another word.</p>
       }
+      }
     </section>
     @if (prompts().length > limit()) { <div class="sentinel" [infinite]="limit()" (reached)="limit.set(limit() + 20)"></div> }
   } @else {
     <ul class="people accounts">
+      @if (loading()) { <app-skeleton kind="people" [count]="5" /> } @else {
       @for (u of accounts(); track u.name) {
         <li>
           <a class="person" [routerLink]="session.profileLink(u.name)">
@@ -36,6 +39,7 @@
         </li>
       } @empty {
         <li class="empty">No accounts found. Try a name.</li>
+      }
       }
     </ul>
   }
