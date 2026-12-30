@@ -1,3 +1,4 @@
+import { Skeleton } from '../../shared/components/skeleton/skeleton.component';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CATEGORIES } from '../../core/data/prompt.data';
 import { Session } from '../../core/services/session.service';
@@ -18,11 +19,12 @@ import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, NgTemplateOutlet, Infinite, PromptCard, Appear, Icon, Dropdown, SearchBar],
+  imports: [Skeleton, RouterLink, NgTemplateOutlet, Infinite, PromptCard, Appear, Icon, Dropdown, SearchBar],
   templateUrl: './dashboard.page.html',
 })
 export class DashboardPage {
   private store = inject(PromptStore);
+  loading = this.store.loading;
   session = inject(Session);
   categories = [...CATEGORIES, 'Other'];
   selects = [

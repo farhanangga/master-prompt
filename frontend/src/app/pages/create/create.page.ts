@@ -72,7 +72,7 @@ export class CreatePage {
   // /edit/:id memakai form yang sama
   private id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
   editing?: Prompt;
-  private publishing = false;
+  publishing = signal(false);
 
   constructor() {
     if (this.id) this.store.ready().then(() => this.fill());
@@ -147,13 +147,13 @@ export class CreatePage {
       this.error.set(this.busy() ? 'The image is still processing.' : `Add ${missing.join(', ')} to publish.`);
       return;
     }
-    if (this.publishing || (this.id && !this.editing)) return;
+    if (this.publishing() || (this.id && !this.editing)) return;
     this.addTags(this.draft()); // tag yang belum di-Enter tetap ikut
     const fields = { tags: this.tags(), title, description: this.description().trim(), text, image: this.image(), view: this.view(), category: this.category(), tools: this.selected(), language: this.language() };
     if (this.editing) {
-      this.publishing = true;
+      this.publishing.set(true);
       const error = await this.store.update(this.editing.id, fields);
-      this.publishing = false;
+      this.publishing.set(false);
       if (error) { this.error.set(error); return; }
       this.toast.show('Changes saved');
       if (this.editing.archived) this.router.navigateByUrl('/settings/archive');
@@ -162,12 +162,12 @@ export class CreatePage {
     }
     const name = this.session.user().username, id = Date.now();
     const author = name.charAt(0).toUpperCase() + name.slice(1);
-    this.publishing = true;
+    this.publishing.set(true);
     const error = await this.store.add({
       id, created: id, tags: this.tags(), owner: this.session.account(), title, description: this.description().trim(), text, author, image: this.image(), view: this.view(),
       category: this.category(), tools: this.selected(), language: this.language(), likes: 0, views: '0', days: 0,
     });
-    this.publishing = false;
+    this.publishing.set(false);
     if (error) { this.error.set(error); return; }
     // ID dari server berbeda: cari postingan terbaru milik sendiri
     const newest = this.store.all().filter(p => this.store.isMine(p)).sort((a, b) => b.id - a.id)[0];

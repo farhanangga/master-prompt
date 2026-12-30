@@ -1,3 +1,4 @@
+import { Skeleton } from '../../shared/components/skeleton/skeleton.component';
 import { Component, inject, computed, signal, untracked } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CATEGORIES } from '../../core/data/prompt.data';
@@ -15,11 +16,12 @@ import { PromptStore } from '../../core/services/prompt-store.service';
 @Component({
   selector: 'app-search',
   standalone: true,
-  imports: [Infinite, RouterLink, PromptCard, Appear, SearchBar, Icon],
+  imports: [Skeleton, Infinite, RouterLink, PromptCard, Appear, SearchBar, Icon],
   templateUrl: './search.page.html',
 })
 export class SearchPage {
   private store = inject(PromptStore);
+  loading = this.store.loading;
   categories = [...CATEGORIES, 'Other'];
   category = signal('All');
   limit = signal(20);

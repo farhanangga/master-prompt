@@ -1,3 +1,4 @@
+import { Skeleton } from '../../shared/components/skeleton/skeleton.component';
 import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -11,7 +12,7 @@ import { PromptStore } from '../../core/services/prompt-store.service';
 @Component({
   selector: 'app-post',
   standalone: true,
-  imports: [RouterLink, PromptCard, PromptModal],
+  imports: [Skeleton, RouterLink, PromptCard, PromptModal],
   template: `
     <main class="post">
       @if (post(); as p) {
@@ -19,8 +20,10 @@ import { PromptStore } from '../../core/services/prompt-store.service';
           <app-prompt-card [prompt]="item" />
           @if (open()) { <app-prompt-modal [prompt]="item" (closed)="close()" /> }
         }
+      } @else if (store.loading()) {
+        <app-skeleton [count]="1" />
       } @else {
-        <p>{{ store.loading() ? 'Loading…' : 'This prompt was not found.' }}</p>
+        <p>This prompt was not found.</p>
       }
       <a class="btn" [routerLink]="session.loggedIn() ? '/dashboard' : '/'">See more prompts</a>
     </main>

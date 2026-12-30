@@ -1,3 +1,4 @@
+import { Skeleton } from '../../shared/components/skeleton/skeleton.component';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -11,12 +12,13 @@ import { Infinite } from '../../shared/directives/infinite.directive';
 @Component({
   selector: 'app-results',
   standalone: true,
-  imports: [RouterLink, PromptCard, SearchBar, Infinite],
+  imports: [Skeleton, RouterLink, PromptCard, SearchBar, Infinite],
   templateUrl: './results.page.html',
 })
 export class ResultsPage {
   session = inject(Session);
   private store = inject(PromptStore);
+  loading = this.store.loading;
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private params = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
