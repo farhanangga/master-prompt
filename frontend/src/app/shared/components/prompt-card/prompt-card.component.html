@@ -1,6 +1,6 @@
 <h3 class="card-title">{{ prompt.title }}</h3>
-<div class="thumb">
-  @if (!broken()) { <img [src]="prompt.image" alt="" [style.transform]="prompt.view?.zoom ? 'scale(' + prompt.view!.zoom + ')' : null" [style.transform-origin]="prompt.view ? prompt.view.x + '% ' + prompt.view.y + '%' : null" [style.object-fit]="prompt.view?.fit" [style.object-position]="prompt.view ? prompt.view.x + '% ' + prompt.view.y + '%' : null" [attr.loading]="eager ? 'eager' : 'lazy'" (error)="broken.set(true)"> }
+<div class="thumb" [class.sk]="!ready() && !broken()">
+  @if (!broken()) { <img [src]="prompt.image" alt="" [style.transform]="prompt.view?.zoom ? 'scale(' + prompt.view!.zoom + ')' : null" [style.transform-origin]="prompt.view ? prompt.view.x + '% ' + prompt.view.y + '%' : null" [style.object-fit]="prompt.view?.fit" [style.object-position]="prompt.view ? prompt.view.x + '% ' + prompt.view.y + '%' : null" [attr.loading]="eager ? 'eager' : 'lazy'" (load)="ready.set(true)" (error)="broken.set(true)"> }
   <button class="open" (click)="view()" [attr.aria-label]="'View ' + prompt.title"></button>
   <div class="overlay">
     <span aria-live="polite" [class.copied]="copied()">{{ copied() ? 'Copied' : prompt.title }}</span>

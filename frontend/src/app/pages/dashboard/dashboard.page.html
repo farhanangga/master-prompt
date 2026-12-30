@@ -19,7 +19,7 @@
   </section>
 
   <div class="toolbar">
-    <p class="count" aria-live="polite">{{ results().length }} prompts found</p>
+    <p class="count" aria-live="polite">@if (loading()) { <em class="sk" style="width:120px"></em> } @else { {{ results().length }} prompts found }</p>
     <button class="btn ghost filter-toggle" [attr.aria-expanded]="panel()" (click)="panel.set(!panel())">Filters @if (active()) { ({{ active() }}) }</button>
     @if (active()) { <button class="btn ghost" (click)="reset()">Reset filters</button> }
   </div>
@@ -37,6 +37,7 @@
   <ng-template #accounts>
     <h2>Maybe you know this</h2>
     <ul>
+      @if (loading()) { <app-skeleton kind="people" [count]="4" /> }
       @for (u of people(); track u.name) {
         <li>
           <a class="person" [routerLink]="session.profileLink(u.name)">
@@ -52,19 +53,22 @@
     <section class="people wide"><ng-container [ngTemplateOutlet]="accounts" /></section>
     <section class="people">
       <h2>Maybe you like this</h2>
-      @if (pick(); as best) { <app-prompt-card [prompt]="best" [eager]="true" /> }
+      @if (loading()) { <app-skeleton [count]="1" /> }
+      @else if (pick(); as best) { <app-prompt-card [prompt]="best" [eager]="true" /> }
     </section>
   </aside>
 
   <div class="dash-results">
   <section class="grid">
+      @if (loading()) { <app-skeleton /> } @else {
     @for (p of results().slice(0, limit()); track p.id) { <app-prompt-card appear [prompt]="p" [eager]="$index < 4" />
       @if (($index + 1) % 25 === 0 || ($last && results().length < 25)) {
         <section class="people inline"><ng-container [ngTemplateOutlet]="accounts" /></section>
       }
     }
     @empty { <p class="empty">No prompts match these filters. Reset them to see everything.</p> }
-  </section>
+      }
+    </section>
   @if (results().length > limit()) { <div class="sentinel" [infinite]="limit()" (reached)="limit.set(limit() + 20)"></div> }
   </div>
 </main>

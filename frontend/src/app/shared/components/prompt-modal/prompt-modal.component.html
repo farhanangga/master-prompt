@@ -56,15 +56,15 @@
   <div class="sheet-body">
     @if (confirming()) {
       <p class="ask"><b>Delete this post?</b><span>This cannot be undone. Archive it if you only want to hide it.</span></p>
-      <button type="button" class="danger" (click)="remove()"><app-icon name="trash" />Delete permanently</button>
-      @if (!prompt.archived) { <button type="button" (click)="setArchived(true)"><app-icon name="archive" />Archive instead</button> }
+      <button type="button" [class.busy]="working()" [disabled]="working()" class="danger" (click)="remove()"><app-icon name="trash" />Delete permanently</button>
+      @if (!prompt.archived) { <button type="button" [class.busy]="working()" [disabled]="working()" (click)="setArchived(true)"><app-icon name="archive" />Archive instead</button> }
       <button type="button" class="cancel" (click)="confirming.set(false)">Back</button>
     } @else {
       @if (!broken()) { <a [href]="prompt.image" [download]="fileName()" (click)="opts.close()"><app-icon name="download" />Download image</a> }
       <button type="button" (click)="share()"><app-icon name="share" />Share post</button>
       @if (view() === 'own') {
         <a [routerLink]="['/edit', prompt.id]"><app-icon name="edit" />Edit post</a>
-        <button type="button" (click)="setArchived(!prompt.archived)"><app-icon name="archive" />{{ prompt.archived ? 'Restore from archive' : 'Archive post' }}</button>
+        <button type="button" [class.busy]="working()" [disabled]="working()" (click)="setArchived(!prompt.archived)"><app-icon name="archive" />{{ prompt.archived ? 'Restore from archive' : 'Archive post' }}</button>
         <button type="button" class="danger" (click)="confirming.set(true)"><app-icon name="trash" />Delete post</button>
       }
       <button type="button" class="cancel" (click)="opts.close()">Cancel</button>

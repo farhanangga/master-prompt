@@ -11,7 +11,7 @@
     <label>Password<input #passwordBox type="password" required autocomplete="current-password"></label>
     <a class="forgot" routerLink="/forgot-password">Forgot password?</a>
     <p class="error" role="alert">{{ error() }}</p>
-    <button class="btn big">Sign in</button>
+    <button class="btn big" [class.loading]="busy()" [disabled]="busy()">{{ busy() ? 'Signing in…' : 'Sign in' }}</button>
     <button type="button" class="btn ghost" (click)="demo()">Use demo account</button>
     <p>Don't have an account? <a routerLink="/signup">Sign up</a></p>
   </form>

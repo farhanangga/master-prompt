@@ -1,5 +1,6 @@
 <main class="profile">
-  @if (user(); as u) {
+  @if (user() && !store_()) {
+    @if (user(); as u) {
     <div class="cover hero"><div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div></div>
     <section class="bio">
       <app-avatar class="large" [name]="own() ? '' : u.name" [photo]="session.photoOf(u.username)" />
@@ -39,7 +40,30 @@
     </section>
     @if (lists()[tab()].length > limit()) { <div class="sentinel" [infinite]="limit()" (reached)="limit.set(limit() + 12)"></div> }
     @if (people(); as tab) { <app-follow-modal [username]="u.username" [start]="tab" [lists]="network()" (closed)="people.set(null)" /> }
+    }
+  } @else if (loading() || store_()) {
+    <p class="sr" role="status">Loading profile</p>
+    <div class="cover hero sk" aria-hidden="true"></div>
+    <section class="bio" aria-hidden="true">
+      <app-avatar class="large sk"></app-avatar>
+      <h1><em class="sk" style="width:220px"></em></h1>
+      <p><em class="sk" style="width:110px"></em></p>
+      <p><em class="sk" style="width:280px"></em></p>
+      <p class="info"><em class="sk" style="width:240px"></em></p>
+      <p class="numbers">
+        @for (n of [1, 2, 3, 4]; track n) { <span><em class="sk" style="width:22px"></em><em class="sk" style="width:46px"></em></span> }
+      </p>
+      <div class="profile-actions">
+        <em class="sk sk-pill"></em>
+        @if (own()) { <em class="sk sk-pill"></em> }
+        <em class="sk sk-pill round share"></em>
+      </div>
+    </section>
+    <div class="tabs" aria-hidden="true">
+      @for (t of own() ? [1, 2, 3] : [1]; track t) { <button type="button" disabled><em class="sk" style="width:56px"></em></button> }
+    </div>
+    <section class="grid"><app-skeleton /></section>
   } @else {
-    <p class="empty">{{ loading() ? 'Loading…' : 'This user was not found.' }}</p>
+    <p class="empty">This user was not found.</p>
   }
 </main>

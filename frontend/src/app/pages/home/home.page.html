@@ -12,17 +12,19 @@
       }
     </div>
     <div class="stats">
-      <span><b>{{ total() }}</b> prompts</span><span><b>{{ categories.length }}</b> categories</span><span><b>3</b> AI tools</span>
+      <span><b>@if (loading()) { <em class="sk" style="width:2ch"></em> } @else { {{ total() }} }</b> prompts</span><span><b>{{ categories.length }}</b> categories</span><span><b>3</b> AI tools</span>
     </div>
   </section>
 
   <section class="grid">
+      @if (loading()) { <app-skeleton /> } @else {
     @for (p of visible(); track p.id) {
       <app-prompt-card appear [prompt]="p" [eager]="$index < 4" [style.--delay]="($index % 4) * 90 + 'ms'" />
     }
-  </section>
+      }
+    </section>
   <div class="more">
-    @if (limit() < 100) {
+    @if (loading()) {} @else if (limit() < 100) {
       <button class="btn big" (click)="limit.set(limit() + 20)">Show more</button>
     } @else {
       <a class="btn big" routerLink="/signin">Sign in to show more</a>

@@ -38,7 +38,7 @@
     }
 
     <p class="hint bad" role="alert">{{ error() }}</p>
-    <button class="btn big" [disabled]="!canContinue() || busy()">{{ step() === 2 ? 'Send code' : step() === 3 ? (busy() ? 'Creating account…' : 'Verify and create account') : 'Continue' }}</button>
+    <button class="btn big" [class.loading]="busy()" [disabled]="!canContinue() || busy()">{{ step() === 2 ? 'Send code' : step() === 3 ? (busy() ? 'Creating account…' : 'Verify and create account') : 'Continue' }}</button>
     @if (step() > 0 && step() < 3) { <button type="button" class="btn ghost" (click)="back()">Back</button> }
   </form>
 
