@@ -1,15 +1,34 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CATEGORIES } from '../../../core/data/prompt.data';
-import { PromptStore } from '../../../core/services/prompt-store.service';
 
-const ABOUT: Record<string, string> = {
-  Image: 'Portraits, product shots and illustration styles.',
-  Coding: 'Code review, debugging and refactoring.',
-  Marketing: 'Content calendars, captions and campaign ideas.',
-  Writing: 'Stories, articles and everyday copy.',
-  Video: 'Storyboards, hooks and scripts.',
-};
+// Konten statis per kategori. Bagian [kurung] otomatis disorot.
+const SAMPLES = [
+  {
+    name: 'Image',
+    about: 'Portraits, product shots and illustration styles.',
+    text: 'Create a studio product photo of [product] on a [color] backdrop. Soft light from the left, a gentle shadow, sharp focus on the texture, and empty space at the top for a headline.',
+  },
+  {
+    name: 'Coding',
+    about: 'Code review, debugging and refactoring.',
+    text: 'Act as a senior [language] developer. Review the code below for bugs, security risks and readability. List the problems by severity, then show a fixed version and explain each change.\n\n[paste your code]',
+  },
+  {
+    name: 'Marketing',
+    about: 'Content calendars, captions and campaign ideas.',
+    text: 'Write 5 Instagram captions for [product], aimed at [audience]. Use a [tone] voice. Open each one with a different hook, keep it under 40 words and end with a clear call to action.',
+  },
+  {
+    name: 'Writing',
+    about: 'Stories, articles and everyday copy.',
+    text: 'Turn these rough notes into a clear article about [topic] for [reader]. Start with the main point, use short paragraphs with plain words, and keep my opinions as they are.\n\n[paste your notes]',
+  },
+  {
+    name: 'Video',
+    about: 'Storyboards, hooks and scripts.',
+    text: 'Write a 30-second vertical video script about [topic]. Give me a hook for the first 3 seconds, then a shot-by-shot table with visuals, voiceover and on-screen text.',
+  },
+];
 
 // Section informasi di landing page (hanya untuk tamu)
 @Component({
@@ -19,16 +38,12 @@ const ABOUT: Record<string, string> = {
   templateUrl: './home-info.component.html',
 })
 export class HomeInfo {
-  private store = inject(PromptStore);
   product = signal('');
   audience = signal('');
   open = signal('Image');
   asked = signal<string[]>([]);
-  // contoh prompt tiap kategori, bagian [kurung] dipisah supaya bisa disorot
-  categories = computed(() => CATEGORIES.slice(1).map(name => {
-    const list = this.store.all().filter(p => p.category === name);
-    return { name, about: ABOUT[name], total: list.length, parts: (list.at(-1)?.text ?? '').split(/(\[[^\]]+\])/) };
-  }));
+  // teks dipecah per [kurung] supaya bisa disorot
+  categories = SAMPLES.map(c => ({ ...c, parts: c.text.split(/(\[[^\]]+\])/) }));
 
   ask(q: string) { this.asked.update(a => a.includes(q) ? a : [...a, q]); }
   answer(q: string) { return this.faqs.find(f => f.q === q)?.a; }

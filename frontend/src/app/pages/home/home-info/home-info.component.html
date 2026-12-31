@@ -13,14 +13,14 @@
 </section>
 
 <section class="strips" aria-label="Prompt categories">
-  @for (c of categories(); track c.name) {
+  @for (c of categories; track c.name) {
     <article [class.open]="open() === c.name" [attr.data-cat]="c.name">
       <button type="button" [attr.aria-expanded]="open() === c.name" (click)="open.set(c.name)">{{ c.name }}</button>
       @if (open() === c.name) {
         <div>
           <p class="sample">@for (t of c.parts; track $index) { @if (t.startsWith('[')) { <mark>{{ t }}</mark> } @else { {{ t }} } }</p>
           <p>{{ c.about }}</p>
-          <a class="btn" routerLink="/search" [queryParams]="{ cat: c.name }">See {{ c.total }} {{ c.name.toLowerCase() }} prompts</a>
+          <a class="btn" routerLink="/search" [queryParams]="{ cat: c.name }">See {{ c.name.toLowerCase() }} prompts</a>
         </div>
       }
     </article>
