@@ -228,7 +228,7 @@ func (h Handler) Create(w http.ResponseWriter, r *http.Request) {
 	var id int64
 	err := h.DB.QueryRow(r.Context(), `INSERT INTO posts (user_id,title,description,body,category,language,tools,tags,image,card_view)
 		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
-		auth.UserID(r), in.Title, in.Description, in.Text, in.Category, in.Language, in.Tools, in.Tags, in.Image, view).Scan(&id)
+		auth.UserID(r), in.Title, in.Description, in.Text, in.Category, in.Language, in.Tools, in.Tags, in.Image, string(view)).Scan(&id)
 	if err != nil {
 		httpx.Fail(w, err)
 		return
@@ -262,7 +262,7 @@ func (h Handler) Update(w http.ResponseWriter, r *http.Request) {
 	}
 	tag, err := h.DB.Exec(r.Context(), `UPDATE posts SET title=$3,description=$4,body=$5,category=$6,language=$7,tools=$8,tags=$9,image=$10,card_view=$11
 		WHERE id=$1 AND user_id=$2`,
-		pathID(r), auth.UserID(r), in.Title, in.Description, in.Text, in.Category, in.Language, in.Tools, in.Tags, in.Image, view)
+		pathID(r), auth.UserID(r), in.Title, in.Description, in.Text, in.Category, in.Language, in.Tools, in.Tags, in.Image, string(view))
 	if err != nil {
 		httpx.Fail(w, err)
 		return
