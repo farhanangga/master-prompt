@@ -57,13 +57,17 @@ Platform untuk menemukan, menggunakan, dan membagikan prompt AI (ChatGPT, Claude
 
 ## Arsitektur
 
-```mermaid
-flowchart LR
-    B[Browser<br/>Angular] -->|/api| P[Proxy dev /<br/>rewrite Vercel]
-    P --> A[API Go]
-    A --> D[(PostgreSQL)]
-    A --> S[(Disk atau<br/>Supabase Storage)]
-    A --> M[Server SMTP]
+```text
+Browser (Angular)
+      |  /api
+      v
+Proxy dev / rewrite Vercel
+      |
+      v
+    API Go
+      |---> PostgreSQL
+      |---> Disk atau Supabase Storage
+      '---> Server SMTP
 ```
 
 Frontend selalu memanggil API lewat path relatif `/api`. Saat pengembangan, `proxy.conf.json` meneruskannya ke `localhost:8080`. Di production, `vercel.json` meneruskannya ke deployment backend.
@@ -301,22 +305,17 @@ Nilai `image` didapat dari endpoint unggah.
 
 Skema ada di `backend/internal/database/schema.sql`.
 
-```mermaid
-erDiagram
-    users ||--o{ sessions : memiliki
-    users ||--o{ posts : membuat
-    users ||--o{ comments : menulis
-    users ||--o{ likes : memberi
-    users ||--o{ saves : menyimpan
-    users ||--o{ follows : mengikuti
-    posts ||--o{ comments : memiliki
-    posts ||--o{ likes : menerima
-    posts ||--o{ saves : disimpan
-    posts ||--o{ post_views : dilihat
-    comments ||--o{ comments : dibalas
-```
-
-Tabel `codes` menyimpan kode verifikasi dan tidak berelasi dengan tabel lain.
+| Tabel | Isi | Berelasi dengan |
+|---|---|---|
+| `users` | Akun dan profil | |
+| `sessions` | Sesi login | `users` |
+| `posts` | Prompt | `users` (pembuat) |
+| `comments` | Komentar dan balasan | `users`, `posts`, `comments` (induk) |
+| `likes` | Like | `users`, `posts` |
+| `saves` | Prompt yang disimpan | `users`, `posts` |
+| `follows` | Hubungan follow | `users` (pengikut dan yang diikuti) |
+| `post_views` | Catatan view | `posts` |
+| `codes` | Kode verifikasi | Tidak ada |
 
 `schema.sql` hanya membuat tabel yang belum ada. Perubahan pada tabel yang sudah ada memerlukan migrasi manual.
 
